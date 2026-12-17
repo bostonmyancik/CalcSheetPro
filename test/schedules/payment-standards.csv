@@ -1,6 +1,0 @@
-# TEST FIXTURE: the values observed in the source tool (spec 3.5). Not the live schedule; that is in data/.
-# Payment standards (SAFMR based), by zip code and bedroom size.
-# bedrooms: -1 = SRO, 0 through 7.
-effective_date,zip,bedrooms,amount
-2027-01-01,01570,2,1650
-2027-01-01,01570,1,1287
