@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["start"],
       "port": 3000
+    },
+    {
+      "name": "rent-calculator-lan",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["HOST=0.0.0.0", "npm", "start"],
+      "port": 3000
     }
   ]
 }

@@ -37,7 +37,12 @@ Settings (environment variables): `PORT` (3000), `HOST` (127.0.0.1), `DB_PATH` (
 
 ## Before this is used on real cases
 
-1. **The schedules are not loaded.** `data/payment-standards.csv` and `data/utility-allowances.csv` hold only the six values observed in the source tool, under a placeholder effective date of 2027-01-01. Any other zip code, unit type, size or utility shows "could not be retrieved" / "not in schedule" and counts as $0. Replace both files with EOHLC's published schedules (the column layout is described at the top of each file) and restart.
+1. **The schedules are provisional.**
+   - **Payment standards** (`data/payment-standards.csv`) are generated from HUD's FY27 Small Area FMR workbook by `scripts/import-safmr.js`: 100% of SAFMR, 635 Massachusetts zips, sizes 0 to 4, with SRO using the 0-bedroom figure. Sizes 5 to 7 are not loaded and show "could not be retrieved" until verified.
+   - **These do not reproduce the source tool.** For zip 01570 the source showed $1,650 (2BR) and $1,287 (1BR) on a 01-31-2027 worksheet; FY27 at 100% gives $1,860 and $1,440, and neither the 90% nor the 110% column matches either. Staff need to confirm which percentage EOHLC uses and whether the source was still on FY26 figures.
+   - **The effective date is undecided.** The file is loaded as effective 2026-10-01 (the start of federal FY27) only so it can be used; worksheets dated earlier find no payment standard. To change it, re-run the importer with a different `--effective` date and restart.
+   - **Utility allowances** (`data/utility-allowances.csv`) still hold only the four values observed in the source tool, under a placeholder date. Anything else shows "not in schedule" and counts as $0.
+   - The values observed in the source are kept in `test/schedules/` so the tests still check the lookups against them.
 2. **Unconfirmed rules.** Where the spec marks a rule ASSUMED or UNKNOWN and that rule affects a worksheet, the client page shows it in a "Check before relying on this worksheet" box. The choices made are:
 
    | Spec item | What the rebuild does |
