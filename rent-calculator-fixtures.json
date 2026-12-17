@@ -1,0 +1,145 @@
+{
+  "_about": "Observed input/output pairs from the EOHLC Rent Calculator, captured 2026-12-17. Every number under 'expected' was read from the source tool. Use as regression tests for the calculation module. Payment standard and utility allowance values are supplied as inputs so the tests do not depend on the lookup tables.",
+  "baseUnit": {
+    "zipCode": "01570",
+    "unitType": "Older Multi Family (Low Rise)",
+    "bedroomSize": 2,
+    "voucherSize": 2,
+    "contractRent": 1500,
+    "utilities": [
+      {"utility": "Heating", "fuel": "Natural Gas", "allowance": 132},
+      {"utility": "Electric", "allowance": 129}
+    ],
+    "utilityAllowance": 261,
+    "paymentStandard": 1650
+  },
+  "incomeCases": [
+    {"id": "inc-hourly", "input": {"method": "hourly", "rate": 20, "hours": 40, "hourlyFrequency": 52}, "expectedAnnual": 41600},
+    {"id": "inc-fixed-cola", "input": {"method": "fixed", "fixedAmount": 1000, "incomeFrequency": 12, "cola": 2.5}, "expectedAnnual": 12300},
+    {"id": "inc-paystubs", "input": {"method": "paystubs", "paystubFrequency": 26, "paystubs": [800, 900, 1000.50]}, "expectedAverage": 900.17, "expectedAnnual": 23404},
+    {"id": "inc-hourly-overtime", "input": {"method": "hourly", "rate": 20, "hours": 40, "hourlyFrequency": 52, "overTimeRate": 30, "overTimeHours": 5, "overTimeFrequency": 26}, "expectedAnnual": 45500},
+    {"id": "inc-child-support", "input": {"method": "childSupport", "childSupportMonths": 6, "payments": [145.00, 175.50, 133.75]}, "expectedMonthlyAverage": 75.71, "expectedAnnual": 909},
+    {"id": "inc-excluded", "input": {"method": "fixed", "fixedAmount": 2000, "incomeFrequency": 1, "excluded": true}, "expectedDisplayedAnnual": 2000, "expectedCountedAnnual": 0},
+    {"id": "inc-tanf", "input": {"method": "fixed", "fixedAmount": 300, "incomeFrequency": 12}, "expectedAnnual": 3600}
+  ],
+  "assetCases": [
+    {"id": "asset-small", "input": {"assetValue": 1000, "annualAmount": 10}, "expectedAssetIncome": 10, "imputed": false},
+    {"id": "asset-6000", "input": {"assetValue": 6000, "annualAmount": 0}, "expectedAssetIncome": 27, "imputed": true},
+    {"id": "asset-60000", "input": {"assetValue": 60000, "annualAmount": 100}, "expectedAssetIncome": 270, "imputed": true},
+    {"id": "asset-6000-mtw", "input": {"assetValue": 6000, "annualAmount": 0, "mtw": true}, "expectedAssetIncome": 0, "imputed": false}
+  ],
+  "deductionCases": [
+    {
+      "id": "ded-2-dependents",
+      "input": {"grossAnnual": 41600, "numDependent": 2},
+      "expected": {"lines": {"Dependent Deduction": 960}, "subtotal": 960, "adjustedAnnual": 40640, "adjustedMonthly": 3387}
+    },
+    {
+      "id": "ded-elderly-plus-dependents",
+      "input": {"grossAnnual": 41600, "numDependent": 2, "elderlyHousehold": true},
+      "expected": {"lines": {"Elderly Household Deduction": 400, "Dependent Deduction": 960}, "subtotal": 1360, "adjustedAnnual": 40240, "adjustedMonthly": 3353}
+    },
+    {
+      "id": "ded-all-global",
+      "input": {"grossAnnual": 41600, "numDependent": 2, "elderlyHousehold": true, "disabledHousehold": true, "numDisabledAdult": 1, "numAdultFullTimeStudent": 1, "lookingForWork": true},
+      "expected": {"lines": {"Elderly/Disabled Household Deduction": 400, "Disabled Adult Deduction": 480, "Adult Full-Time Student Deduction": 480, "Dependent Deduction": 960}, "subtotal": 2320, "adjustedAnnual": 39280, "adjustedMonthly": 3273}
+    },
+    {
+      "id": "ded-disability-expense",
+      "input": {"grossAnnual": 41600, "numDependent": 2, "elderlyHousehold": true, "disabledHousehold": true, "numDisabledAdult": 1, "numAdultFullTimeStudent": 1, "lookingForWork": true, "expenses": [{"type": "Disability Assistance Expense", "payments": [{"amount": 250, "frequency": 12}]}]},
+      "expected": {"lines": {"Elderly/Disabled Household Deduction": 400, "Disabled Adult Deduction": 480, "Adult Full-Time Student Deduction": 480, "Dependent Deduction": 960, "Medical/Disability Adjustment": -1248, "Disability Assistance Expense": 3000}, "subtotal": 4072, "adjustedAnnual": 37528, "adjustedMonthly": 3127}
+    },
+    {
+      "id": "ded-disability-plus-other",
+      "input": {"grossAnnual": 41600, "numDependent": 2, "elderlyHousehold": true, "disabledHousehold": true, "numDisabledAdult": 1, "numAdultFullTimeStudent": 1, "lookingForWork": true, "expenses": [{"type": "Disability Assistance Expense", "payments": [{"amount": 250, "frequency": 12}]}, {"type": "Other Expense", "payments": [{"amount": 100, "frequency": 52}, {"amount": 50, "frequency": 4}]}]},
+      "expected": {"lines": {"Elderly/Disabled Household Deduction": 400, "Disabled Adult Deduction": 480, "Adult Full-Time Student Deduction": 480, "Dependent Deduction": 960, "Medical/Disability Adjustment": -1248, "Other Expense": 5400, "Disability Assistance Expense": 3000}, "subtotal": 9472, "adjustedAnnual": 32128, "adjustedMonthly": 2677}
+    }
+  ],
+  "rentCases": [
+    {
+      "id": "rent-zero-income-mixed-no-ineligible",
+      "input": {"adjustedAnnual": 0, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650, "mixedFamily": true, "numEligible": 1, "numIneligible": null},
+      "expected": {"adjustedMonthly": 0, "grossRent": 1761, "ttp": 50, "ttpNote": "Minimum Rent applied", "familyShare": 161, "maxInitialRentBurden": 0, "totalHAP": 1600, "hapNote": "Proration couldn't be calculated. Please enter # of ineligible hh members.", "hapToOwner": 1500, "uap": 100, "tenantRentToOwner": 0}
+    },
+    {
+      "id": "rent-41600",
+      "input": {"adjustedAnnual": 41600, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650},
+      "expected": {"adjustedMonthly": 3467, "grossRent": 1761, "ttp": 1040, "ttpNote": "30% of Adj Inc", "familyShare": 1151, "rentBurdenPct": 33, "maxInitialRentBurden": 1387, "totalHAP": 610, "hapToOwner": 610, "uap": 0, "tenantRentToOwner": 890}
+    },
+    {
+      "id": "rent-40640",
+      "input": {"adjustedAnnual": 40640, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650},
+      "expected": {"adjustedMonthly": 3387, "ttp": 1016, "familyShare": 1127, "rentBurdenPct": 33, "maxInitialRentBurden": 1355, "totalHAP": 634, "hapToOwner": 634, "uap": 0, "tenantRentToOwner": 866}
+    },
+    {
+      "id": "rent-40240",
+      "input": {"adjustedAnnual": 40240, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650},
+      "expected": {"adjustedMonthly": 3353, "ttp": 1006, "familyShare": 1117, "rentBurdenPct": 33, "maxInitialRentBurden": 1341, "totalHAP": 644, "hapToOwner": 644, "uap": 0, "tenantRentToOwner": 856}
+    },
+    {
+      "id": "rent-39280",
+      "input": {"adjustedAnnual": 39280, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650},
+      "expected": {"adjustedMonthly": 3273, "ttp": 982, "familyShare": 1093, "rentBurdenPct": 33, "maxInitialRentBurden": 1309, "totalHAP": 668, "hapToOwner": 668, "uap": 0, "tenantRentToOwner": 832}
+    },
+    {
+      "id": "rent-37528",
+      "input": {"adjustedAnnual": 37528, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650},
+      "expected": {"adjustedMonthly": 3127, "ttp": 938}
+    },
+    {
+      "id": "rent-32128",
+      "input": {"adjustedAnnual": 32128, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650},
+      "expected": {"adjustedMonthly": 2677, "ttp": 803}
+    },
+    {
+      "id": "rent-12300-rounding",
+      "input": {"adjustedAnnual": 12300, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650},
+      "expected": {"adjustedMonthly": 1025, "ttp": 308, "familyShare": 419, "rentBurdenPct": 41, "maxInitialRentBurden": 410, "totalHAP": 1342, "hapToOwner": 1342, "uap": 0, "tenantRentToOwner": 158}
+    },
+    {
+      "id": "rent-41627-with-asset",
+      "input": {"adjustedAnnual": 41627, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650},
+      "expected": {"adjustedMonthly": 3469, "ttp": 1041, "familyShare": 1152, "rentBurdenPct": 33, "maxInitialRentBurden": 1388, "totalHAP": 609, "hapToOwner": 609, "uap": 0, "tenantRentToOwner": 891}
+    },
+    {
+      "id": "rent-mixed-standard-proration",
+      "input": {"adjustedAnnual": 41627, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650, "mixedFamily": true, "numEligible": 3, "numIneligible": 1},
+      "expected": {"ttp": 1041, "prorationPct": 75, "totalHAP": 457, "familyShare": 1304, "rentBurdenPct": 38, "maxInitialRentBurden": 1388, "hapToOwner": 457, "uap": 0, "tenantRentToOwner": 1043}
+    },
+    {
+      "id": "rent-mixed-not10percent-flag",
+      "input": {"adjustedAnnual": 41627, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650, "mixedFamily": true, "numEligible": 3, "numIneligible": 1, "not10percent": true},
+      "expected": {"ttp": 1041, "prorationPct": 75, "totalHAP": 457, "familyShare": 1304, "rentBurdenPct": 38, "hapToOwner": 457, "uap": 0, "tenantRentToOwner": 1043}
+    },
+    {
+      "id": "rent-mixed-10-percent",
+      "input": {"adjustedAnnual": 41627, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650, "mixedFamily": true, "numEligible": 3, "numIneligible": 1, "mix10percent": true},
+      "expected": {"ttp": 1145, "ttpNote": "30% of Adj Inc ($1041) + Mixed Family 10% ($104)", "totalHAP": 505, "familyShare": 1256, "rentBurdenPct": 36, "maxInitialRentBurden": 1388, "hapToOwner": 505, "uap": 0, "tenantRentToOwner": 995}
+    },
+    {
+      "id": "rent-mtw-asset-ignored",
+      "input": {"adjustedAnnual": 41600, "contractRent": 1500, "utilityAllowance": 261, "paymentStandard": 1650, "mtw": true},
+      "expected": {"adjustedMonthly": 3467, "ttp": 1040, "familyShare": 1151, "rentBurdenPct": 33, "maxInitialRentBurden": 1387, "totalHAP": 610, "hapToOwner": 610, "uap": 0, "tenantRentToOwner": 890}
+    },
+    {
+      "id": "rent-voucher-smaller-than-unit",
+      "input": {"adjustedAnnual": 41627, "bedroomSize": 2, "voucherSize": 1, "contractRent": 1500, "utilities": [{"utility": "Heating", "fuel": "Natural Gas", "allowance": 99}, {"utility": "Electric", "allowance": 96}], "utilityAllowance": 195, "paymentStandard": 1287},
+      "expected": {"basis": "Voucher Size", "grossRent": 1695, "ttp": 1041, "familyShare": 1449, "rentBurdenPct": 42, "maxInitialRentBurden": 1388, "totalHAP": 246, "hapToOwner": 246, "uap": 0, "tenantRentToOwner": 1254}
+    },
+    {
+      "id": "rent-low-income",
+      "input": {"adjustedAnnual": 3627, "contractRent": 1500, "utilityAllowance": 195, "paymentStandard": 1287},
+      "expected": {"adjustedMonthly": 302, "grossRent": 1695, "ttp": 91, "familyShare": 499, "rentBurdenPct": 165, "maxInitialRentBurden": 121, "totalHAP": 1196, "hapToOwner": 1196, "uap": 0, "tenantRentToOwner": 304}
+    },
+    {
+      "id": "rent-uap",
+      "input": {"adjustedAnnual": 3627, "contractRent": 1000, "utilityAllowance": 195, "paymentStandard": 1287},
+      "expected": {"grossRent": 1195, "ttp": 91, "familyShare": 91, "maxInitialRentBurden": 121, "totalHAP": 1104, "hapToOwner": 1000, "uap": 104, "tenantRentToOwner": 0}
+    },
+    {
+      "id": "rent-overrides",
+      "input": {"adjustedAnnual": 3627, "contractRent": 1500, "utilityOverride": 150, "uaOverrideNote": "TEST UA override", "paymentStandardOverride": 1400, "psOverrideNote": "TEST override"},
+      "expected": {"utilityAllowance": 150, "utilityNote": "UA Override: TEST UA override", "grossRent": 1650, "paymentStandard": 1400, "paymentStandardNote": "PS Override: TEST override", "ttp": 91, "familyShare": 341, "rentBurdenPct": 113, "maxInitialRentBurden": 121, "totalHAP": 1309, "hapToOwner": 1309, "uap": 0, "tenantRentToOwner": 191}
+    }
+  ]
+}
