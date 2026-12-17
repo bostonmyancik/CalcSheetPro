@@ -26,7 +26,7 @@ async function call(path, form) {
 
 before(async () => {
   insert(db, 'users', { userName: 'tester', displayName: 'Test Staff', passwordHash: hashPassword('test-password-123') });
-  server = createServer(createApp({ db, schedules: loadSchedules() }));
+  server = createServer(createApp({ db, schedules: loadSchedules(new URL('./schedules', import.meta.url).pathname) }));
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${server.address().port}`;
 });

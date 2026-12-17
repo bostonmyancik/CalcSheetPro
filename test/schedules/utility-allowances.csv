@@ -1,0 +1,11 @@
+# TEST FIXTURE: the values observed in the source tool (spec 3.5). Not the live schedule; that is in data/.
+# Utility allowances, by unit type, bedroom size, utility and fuel.
+# unit_type: 9 High Rise, 15 Row House/Town House/Garden, 21 Duplex/2-3 Family, 26 Single Family,
+#            30 Mobile Home, 51 Older Home Converted (Semi-Detached), 52 Older Multi Family (Low Rise)
+# utility:   1 Heating, 2 Cooking, 3 Water Heating, 4 Electric, 5 Water, 6 Sewer, 8 Range, 10 Refrigerator, 12 Air Conditioning
+# fuel:      1 Natural Gas, 2 Oil, 3 Bottle Gas, 4 Electric (blank for utilities with no fuel choice)
+effective_date,unit_type,bedrooms,utility,fuel,amount
+2027-01-01,52,2,1,1,132
+2027-01-01,52,2,4,,129
+2027-01-01,52,1,1,1,99
+2027-01-01,52,1,4,,96
