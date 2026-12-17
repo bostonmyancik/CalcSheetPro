@@ -1,0 +1,18 @@
+{
+  "_about": "DEVELOPMENT ONLY. `npm run seed` creates this login and one test client so the app can be tried locally. Never run the seed against a real database.",
+  "user": { "userName": "devtester", "displayName": "Dev Tester", "password": "local-dev-only-7Kq2vX" },
+  "client": {
+    "clientId": "RCP TESTING 001", "firstName": "Test", "lastName": "Household", "fileAction": 2,
+    "effectiveDate": "2027-01-31", "subsidyType": "Tenant Based"
+  },
+  "incomes": [
+    { "householdMember": 1, "incomeType": 15, "notes": "Test wage", "rate": 20, "hours": 40, "hourlyFrequency": 52 }
+  ],
+  "assets": [
+    { "householdMember": 1, "assetType": 2, "assetValue": 6000, "annualAmount": 0, "notes": "Test savings" }
+  ],
+  "unit": {
+    "zipCode": "01570", "unitType": 52, "bedroomSize": 2, "voucherSize": 2, "contractRent": 1500,
+    "utilities": [{ "utility": 1, "fuel": 1 }, { "utility": 4, "fuel": null }]
+  }
+}
