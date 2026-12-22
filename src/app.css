@@ -73,6 +73,11 @@ footer.updated { color: var(--muted); font-size: 13px; }
 /* ---------- single-file app additions ---------- */
 header.top nav .file { margin-left: auto; padding: 8px 10px; opacity: .9; font-size: 14px; }
 header.top nav button.attn { background: #fff; color: var(--brand); font-weight: 600; }
+header.top nav a.right { margin-left: auto; }
+header.top nav .file.warn { color: #ffe08a; font-weight: 600; }
+section.start { text-align: center; padding: 44px 24px 48px; max-width: 640px; margin: 40px auto; }
+section.start h2 { display: block; font-size: 22px; margin-bottom: 8px; }
+section.start .choices { display: flex; gap: 14px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
 a.button.big, button.big { padding: 11px 22px; font-size: 16px; font-weight: 600; }
 section.finish { display: flex; align-items: center; gap: 20px; border-color: var(--brand); border-width: 2px; }
 section.finish > div { flex: 1; }

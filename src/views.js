@@ -25,25 +25,39 @@ const page = (p) => p;
 export const HELP_EMAIL = 'mhajec@rcapsolutions.org';
 const helpLink = (version) => `mailto:${HELP_EMAIL}?subject=${encodeURIComponent(`Rent Calculator help (version ${version})`)}`;
 
-/** The bar across the top. `file` = { name, dirty }. */
-export function headerView({ title, user, clientId, file, version }) {
+/** The bar across the top. `file` = { open, status, needsSave }. */
+export function headerView({ title, user, file, version }) {
   return html`
   <h1>EOHLC Rent Calculator - RCAP - ${title}</h1>
   ${user && html`<nav>
-    <a href="#/clients/new">Enter Client</a>
-    <a href="#/clients">Client List</a>
-    ${clientId && html`<a href="#/clients/${clientId}">Return to Main Client Page</a>`}
-    <span class="file" title="The data file you are working in">${file.name ?? 'New data file'}${file.dirty && html` <strong>· unsaved changes</strong>`}</span>
-    <button type="button" data-action="open">Open data file</button>
-    <button type="button" data-action="save" class="${file.dirty && 'attn'}">Save data file</button>
-    <a href="#/user" title="Change who is using the calculator">${user}</a>
+    ${file.open && html`<a href="#/">Main Client Page</a>`}
+    <a href="#/new">New client</a>
+    <button type="button" data-action="open">Open client file</button>
+    ${file.open && html`<span class="file ${file.needsSave && 'warn'}" role="status">${file.status}</span>`}
+    ${file.needsSave && html`<button type="button" data-action="save" class="attn">Save to a file</button>`}
+    <a href="#/user" class="${!file.open && 'right'}" title="Change who is using the calculator">${user}</a>
     <a href="#/about" title="Version and change log">v${version}</a>
     <a href="${helpLink(version)}" title="Email ${HELP_EMAIL} for help">Help</a>
   </nav>`}`;
 }
 
+/** Shown when no client file is open. */
+export function startPage() {
+  return page({
+    title: 'Start',
+    body: html`<section class="panel start">
+      <h2>Which client are you working on?</h2>
+      <p class="muted">Each client is kept in their own file. Once a client has a file, every change you make is saved to it as you go.</p>
+      <div class="choices">
+        <a class="button big" href="#/new">Start a new client</a>
+        <button type="button" class="plain big" data-action="open">Open a client file</button>
+      </div>
+    </section>`,
+  });
+}
+
 export function messagePage({ title, message }) {
-  return page({ title, body: html`<section class="panel"><h2>${title}</h2><p>${message}</p><p><a href="#/clients">Client List</a></p></section>` });
+  return page({ title, body: html`<section class="panel"><h2>${title}</h2><p>${message}</p><p><a href="#/">Main page</a></p></section>` });
 }
 
 /** Asked the first time the tool is opened, and from the name in the top bar. No password. */
@@ -52,11 +66,11 @@ export function userPage({ name, error, first }) {
     title: first ? 'Welcome' : 'User',
     body: html`<div class="login"><form class="record" novalidate><fieldset>
       <legend>Who is using the calculator?</legend>
-      <p class="muted">Your name is recorded on the clients you enter or change and printed on reports. It is remembered on this computer; there is no password.</p>
+      <p class="muted">Your name is recorded on the client files you enter or change and printed on reports. It is remembered on this computer; there is no password.</p>
       <div class="field ${error && 'bad'}"><label for="f_name">Your name</label>
         <input type="text" id="f_name" name="name" value="${name ?? ''}" autocomplete="name" maxlength="80" autofocus>
         ${error && html`<div class="error">${error}</div>`}</div>
-      <p class="buttons"><button class="primary">${first ? 'Continue' : 'Save'}</button>${!first && html` <a href="#/clients">Cancel</a>`}</p>
+      <p class="buttons"><button class="primary">${first ? 'Continue' : 'Save'}</button>${!first && html` <a href="#/">Cancel</a>`}</p>
     </fieldset></form></div>`,
   });
 }
@@ -88,7 +102,7 @@ function input(f, values, errors) {
   return html`<div class="field ${f.type === 'textarea' && 'wide'} ${err && 'bad'}"><label for="${id}">${f.label}${f.required && ' *'}</label>${control}${tail}</div>`;
 }
 
-export function formPage({ title, clientId, fields, values, errors = {}, cancel, extra, intro }) {
+export function formPage({ title, fields, values, errors = {}, cancel, extra, intro }) {
   const groups = [];
   for (const f of fields) {
     const name = f.group ?? '';
@@ -98,7 +112,7 @@ export function formPage({ title, clientId, fields, values, errors = {}, cancel,
   }
   const count = Object.keys(errors).length;
   return page({
-    title, clientId,
+    title,
     body: html`
     <div class="pagehead"><h2>${title}</h2></div>
     ${intro && html`<p class="muted">${intro}</p>`}
@@ -128,48 +142,11 @@ export function utilitiesFieldset(selected, errors = {}) {
   </fieldset>`;
 }
 
-export function confirmDeletePage({ clientId, title, description }) {
+export function confirmDeletePage({ title, description }) {
   return page({
-    title, clientId,
+    title,
     body: html`<section class="panel"><h2>${title}</h2><p>${description}</p>
-      <form class="buttons" novalidate><button class="danger">Delete</button> <a href="#/clients/${clientId}">Cancel</a></form></section>`,
-  });
-}
-
-// ---------- client list ----------
-
-export function clientListPage({ rows, total, all, page: pageNo, pageSize, filters, staff, queryFor }) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  return page({
-    title: 'Client List',
-    body: html`
-    <div class="pagehead"><h2>Client List</h2><div class="actions"><a class="button" href="#/clients/new">Enter Client</a></div></div>
-    <section class="panel"><form class="filters" data-form="filter" novalidate>
-      <div class="field"><label for="q_staff">Staff</label><select id="q_staff" name="staff"><option value="">All staff</option>
-        ${staff.map((s) => html`<option value="${s}" ${filters.staff === s ? 'selected' : ''}>${s}</option>`)}</select></div>
-      <div class="field"><label for="q_month">Effective month</label><select id="q_month" name="month"><option value=""></option>
-        ${months.map((m, i) => html`<option value="${i + 1}" ${Number(filters.month) === i + 1 ? 'selected' : ''}>${m}</option>`)}</select></div>
-      <div class="field"><label for="q_year">Effective year</label><input type="text" inputmode="numeric" id="q_year" name="year" value="${filters.year ?? ''}"></div>
-      <div class="field"><label for="q_last">Last name</label><input type="text" id="q_last" name="lastName" value="${filters.lastName ?? ''}"></div>
-      <div class="field"><label for="q_first">First name</label><input type="text" id="q_first" name="firstName" value="${filters.firstName ?? ''}"></div>
-      <div class="field"><label for="q_cid">Client ID</label><input type="text" id="q_cid" name="clientId" value="${filters.clientId ?? ''}"></div>
-      <div class="buttons"><button class="primary">Filter</button> <a href="#/clients">Clear</a></div>
-    </form></section>
-    <section class="panel">
-      ${all === 0 ? html`<p class="empty">No clients yet. <a href="#/clients/new">Enter a client</a> to start a new data file, or use <strong>Open data file</strong> above to carry on from one you saved earlier.</p>`
-        : rows.length === 0 ? html`<p class="empty">No clients match.</p>` : html`<table>
-        <thead><tr><th>Client Id</th><th>Last Name</th><th>First Name</th><th>File Action</th><th>Date Entered</th><th>Effective Date of Action</th><th>Notes</th><th>Correction</th><th>Staff</th></tr></thead>
-        <tbody>${rows.map((c) => html`<tr>
-          <td><a href="#/clients/${c.id}">${c.clientId}</a></td><td>${c.lastName}</td><td>${c.firstName}</td>
-          <td>${optionLabel(FILE_ACTIONS, c.fileAction)}</td><td>${mdY(c.dateEntered)}</td><td>${mdY(c.effectiveDate)}</td>
-          <td>${c.notes}</td><td>${c.correction ? 'Yes' : ''}</td><td>${c.staffName}</td></tr>`)}</tbody></table>`}
-      <div class="pager">
-        ${pageNo > 1 && html`<a href="#/clients?${queryFor(pageNo - 1)}">← Previous</a>`}
-        <span class="muted">Page ${pageNo} of ${pages} (${total} ${total === 1 ? 'client' : 'clients'})</span>
-        ${pageNo < pages && html`<a href="#/clients?${queryFor(pageNo + 1)}">Next →</a>`}
-      </div>
-    </section>`,
+      <form class="buttons" novalidate><button class="danger">Delete</button> <a href="#/">Cancel</a></form></section>`,
   });
 }
 
@@ -215,20 +192,19 @@ export function rentRowsFor(r, unit) {
 
 export function clientViewPage({ ws }) {
   const { client: c, unit, calc } = ws;
-  const base = `#/clients/${c.id}`;
+  const base = '#';
   const rentRows = rentRowsFor(calc.rent, unit);
   const totals = (label, annual, monthly) => html`<table><thead><tr><th></th><th class="num">Annual</th><th class="num">Monthly</th></tr></thead>
     <tbody><tr class="key"><td>${label}</td><td class="num">${usd(annual)}</td><td class="num">${usd(monthly)}</td></tr></tbody></table>`;
 
   return page({
-    title: 'Client', clientId: c.id,
+    title: 'Client',
     body: html`
     <div class="pagehead">
       <h2>${c.clientId}${(c.firstName || c.lastName) && html` · ${c.firstName} ${c.lastName}`}</h2>
       <div class="actions">
         <a class="button" href="${base}/report">Print report (PDF)</a>
-        <button type="button" class="plain" data-action="duplicate">Duplicate Client</button>
-        <a class="button plain" href="${base}/delete">Delete Client</a>
+        <button type="button" class="plain" data-action="duplicate" title="Start a separate client file from a copy of this one">Duplicate as new client</button>
       </div>
     </div>
     ${calc.warnings.length > 0 && html`<div class="warnings" role="note"><h2>Check before relying on this worksheet</h2>

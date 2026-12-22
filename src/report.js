@@ -107,13 +107,13 @@ export function reportPage({ ws, user, build, today }) {
   else assetWorking += `The total is not over ${usd(POLICY.imputedAssetThreshold)}, so actual income is counted.`;
 
   return {
-    title: 'Report', clientId: c.id, report: true,
+    title: 'Report', report: true,
     docTitle: ['Rent Calculation', c.clientId, c.lastName, c.effectiveDate && mdY(c.effectiveDate)].filter(Boolean).join(' - '),
     footer: [c.clientId, name].filter(Boolean).join(' · '),
     body: html`
     <div class="toolbar">
       <div><strong>Report preview.</strong> <span class="muted">In the print window, choose <em>Save as PDF</em> as the printer to keep a PDF.</span></div>
-      <a class="button plain" href="#/clients/${c.id}">Back to client</a>
+      <a class="button plain" href="#/">Back to client</a>
       <button type="button" class="primary big" data-action="print">Print / Save as PDF</button>
     </div>
     <article class="sheet">
