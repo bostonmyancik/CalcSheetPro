@@ -114,7 +114,7 @@ export function reportPage({ ws, user, build, today }) {
     <div class="toolbar">
       <div><strong>Report preview.</strong> <span class="muted">In the print window, choose <em>Save as PDF</em> as the printer to keep a PDF.</span></div>
       <a class="button plain" href="#/">Back to client</a>
-      <button type="button" class="primary big" data-action="print">Print / Save as PDF</button>
+      <button type="button" class="primary" data-action="print">Print / Save as PDF</button>
     </div>
     <article class="sheet">
       <header class="rhead">

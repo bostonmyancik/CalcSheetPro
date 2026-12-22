@@ -1,6 +1,6 @@
 {
   "name": "calcsheetpro",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Rebuild of the EOHLC Rent Calculator (RentWorksheet) as a single HTML file",
   "type": "module",
