@@ -1,14 +1,12 @@
 {
   "name": "calcsheetpro",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Rebuild of the EOHLC Rent Calculator (RentWorksheet)",
+  "description": "Rebuild of the EOHLC Rent Calculator (RentWorksheet) as a single HTML file",
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning src/server.js",
-    "test": "node --disable-warning=ExperimentalWarning --test",
-    "create-user": "node --disable-warning=ExperimentalWarning scripts/create-user.js",
-    "seed": "node --disable-warning=ExperimentalWarning scripts/seed.js"
+    "build": "node scripts/build.js",
+    "test": "node --test"
   }
 }
