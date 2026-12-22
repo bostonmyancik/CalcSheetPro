@@ -13,48 +13,64 @@ export function html(strings, ...vals) {
   return new Safe(out);
 }
 
-const usd = (x) => (x < 0 ? '-$' : '$') + Math.abs(Number(x ?? 0)).toLocaleString('en-US', { maximumFractionDigits: 0 });
-const usd2 = (x) => '$' + Number(x ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const mdY = (iso) => (iso ? `${iso.slice(5, 7)}-${iso.slice(8, 10)}-${iso.slice(0, 4)}` : '');
-const yesNo = (v) => (v ? 'Yes' : 'No');
-const freq = (v) => optionLabel(FREQ_ALL, v);
-const hours = (v) => (Number.isInteger(Number(v)) ? Number(v).toFixed(1) : String(v));
+export const usd = (x) => (x < 0 ? '-$' : '$') + Math.abs(Number(x ?? 0)).toLocaleString('en-US', { maximumFractionDigits: 0 });
+export const usd2 = (x) => '$' + Number(x ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const mdY = (iso) => (iso ? `${iso.slice(5, 7)}-${iso.slice(8, 10)}-${iso.slice(0, 4)}` : '');
+export const yesNo = (v) => (v ? 'Yes' : 'No');
+export const freq = (v) => optionLabel(FREQ_ALL, v);
+export const hours = (v) => (Number.isInteger(Number(v)) ? Number(v).toFixed(1) : String(v));
 
-export function layout({ title, user, clientId, body }) {
-  return '<!doctype html>' + html`
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} - EOHLC Rent Calculator</title>
-<link rel="stylesheet" href="/static/app.css">
-</head><body>
-<header class="top">
+const page = (p) => p;
+
+export const HELP_EMAIL = 'mhajec@rcapsolutions.org';
+const helpLink = (version) => `mailto:${HELP_EMAIL}?subject=${encodeURIComponent(`Rent Calculator help (version ${version})`)}`;
+
+/** The bar across the top. `file` = { open, status, needsSave }. */
+export function headerView({ title, user, file, version }) {
+  return html`
   <h1>EOHLC Rent Calculator - RCAP - ${title}</h1>
   ${user && html`<nav>
-    <a href="/clients/new">Enter Client</a>
-    <a href="/clients">Client List</a>
-    <a href="/user">Update User Info</a>
-    ${clientId && html`<a href="/clients/${clientId}">Return to Main Client Page</a>`}
-    <span class="who">${user.displayName}</span>
-    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="${user.csrf}"><button>Logout</button></form>
-  </nav>`}
-</header>
-<main>${body}</main>
-</body></html>`;
+    ${file.open && html`<a href="#/">Main Client Page</a>`}
+    <a href="#/new">New client</a>
+    <button type="button" data-action="open">Open client file</button>
+    ${file.open && html`<span class="file ${file.needsSave && 'warn'}" role="status">${file.status}</span>`}
+    ${file.needsSave && html`<button type="button" data-action="save" class="attn">Save to a file</button>`}
+    <a href="#/user" class="${!file.open && 'right'}" title="Change who is using the calculator">${user}</a>
+    <a href="#/about" title="Version and change log">v${version}</a>
+    <a href="${helpLink(version)}" title="Email ${HELP_EMAIL} for help">Help</a>
+  </nav>`}`;
 }
 
-export function messagePage({ title, message, user }) {
-  return layout({ title, user, body: html`<section class="panel"><h2>${title}</h2><p>${message}</p><p><a href="/clients">Client List</a></p></section>` });
+/** Shown when no client file is open. */
+export function startPage() {
+  return page({
+    title: 'Start',
+    body: html`<section class="panel start">
+      <h2>Which client are you working on?</h2>
+      <p class="muted">Each client is kept in their own file. Once a client has a file, every change you make is saved to it as you go.</p>
+      <div class="choices">
+        <a class="button big" href="#/new">Start a new client</a>
+        <button type="button" class="plain big" data-action="open">Open a client file</button>
+      </div>
+    </section>`,
+  });
 }
 
-export function loginPage({ error, userName }) {
-  return layout({
-    title: 'Login',
-    body: html`<div class="login"><form class="record" method="post" action="/login"><fieldset>
-      <legend>Sign in</legend>
-      ${error && html`<div class="errorbox" role="alert">${error}</div>`}
-      <div class="field"><label for="userName">Username</label><input type="text" id="userName" name="userName" value="${userName ?? ''}" autocomplete="username" autofocus></div>
-      <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" autocomplete="current-password"></div>
-      <p class="buttons"><button class="primary">Log in</button></p>
+export function messagePage({ title, message }) {
+  return page({ title, body: html`<section class="panel"><h2>${title}</h2><p>${message}</p><p><a href="#/">Main page</a></p></section>` });
+}
+
+/** Asked the first time the tool is opened, and from the name in the top bar. No password. */
+export function userPage({ name, error, first }) {
+  return page({
+    title: first ? 'Welcome' : 'User',
+    body: html`<div class="login"><form class="record" novalidate><fieldset>
+      <legend>Who is using the calculator?</legend>
+      <p class="muted">Your name is recorded on the client files you enter or change and printed on reports. It is remembered on this computer; there is no password.</p>
+      <div class="field ${error && 'bad'}"><label for="f_name">Your name</label>
+        <input type="text" id="f_name" name="name" value="${name ?? ''}" autocomplete="name" maxlength="80" autofocus>
+        ${error && html`<div class="error">${error}</div>`}</div>
+      <p class="buttons"><button class="primary">${first ? 'Continue' : 'Save'}</button>${!first && html` <a href="#/">Cancel</a>`}</p>
     </fieldset></form></div>`,
   });
 }
@@ -86,7 +102,7 @@ function input(f, values, errors) {
   return html`<div class="field ${f.type === 'textarea' && 'wide'} ${err && 'bad'}"><label for="${id}">${f.label}${f.required && ' *'}</label>${control}${tail}</div>`;
 }
 
-export function formPage({ title, user, clientId, action, fields, values, errors = {}, cancel, extra, intro }) {
+export function formPage({ title, fields, values, errors = {}, cancel, extra, intro }) {
   const groups = [];
   for (const f of fields) {
     const name = f.group ?? '';
@@ -95,14 +111,13 @@ export function formPage({ title, user, clientId, action, fields, values, errors
     g.fields.push(f);
   }
   const count = Object.keys(errors).length;
-  return layout({
-    title, user, clientId,
+  return page({
+    title,
     body: html`
     <div class="pagehead"><h2>${title}</h2></div>
     ${intro && html`<p class="muted">${intro}</p>`}
     ${count > 0 && html`<div class="errorbox" role="alert">Not saved. Please fix the ${count === 1 ? 'field' : `${count} fields`} marked below.</div>`}
-    <form class="record" method="post" action="${action}">
-      <input type="hidden" name="_csrf" value="${user.csrf}">
+    <form class="record" novalidate>
       ${groups.map((g) => html`<fieldset>${g.name && html`<legend>${g.name}</legend>`}
         <div class="grid ${g.name === 'Payments' && 'pairs'}">${g.fields.map((f) => input(f, values, errors))}</div></fieldset>`)}
       ${extra}
@@ -127,48 +142,11 @@ export function utilitiesFieldset(selected, errors = {}) {
   </fieldset>`;
 }
 
-export function confirmDeletePage({ user, clientId, title, description, action }) {
-  return layout({
-    title, user, clientId,
+export function confirmDeletePage({ title, description }) {
+  return page({
+    title,
     body: html`<section class="panel"><h2>${title}</h2><p>${description}</p>
-      <form method="post" action="${action}" class="buttons"><input type="hidden" name="_csrf" value="${user.csrf}">
-      <button class="danger">Delete</button> <a href="/clients/${clientId}">Cancel</a></form></section>`,
-  });
-}
-
-// ---------- client list ----------
-
-export function clientListPage({ user, rows, total, page, pageSize, filters, staff, queryFor }) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  return layout({
-    title: 'Client List', user,
-    body: html`
-    <div class="pagehead"><h2>Client List</h2><div class="actions"><a class="button" href="/clients/new">Enter Client</a></div></div>
-    <section class="panel"><form class="filters" method="get" action="/clients">
-      <div class="field"><label for="q_staff">Staff</label><select id="q_staff" name="staff"><option value="">All staff</option>
-        ${staff.map((s) => html`<option value="${s.id}" ${String(filters.staff) === String(s.id) ? 'selected' : ''}>${s.displayName}</option>`)}</select></div>
-      <div class="field"><label for="q_month">Effective month</label><select id="q_month" name="month"><option value=""></option>
-        ${months.map((m, i) => html`<option value="${i + 1}" ${Number(filters.month) === i + 1 ? 'selected' : ''}>${m}</option>`)}</select></div>
-      <div class="field"><label for="q_year">Effective year</label><input type="text" inputmode="numeric" id="q_year" name="year" value="${filters.year ?? ''}"></div>
-      <div class="field"><label for="q_last">Last name</label><input type="text" id="q_last" name="lastName" value="${filters.lastName ?? ''}"></div>
-      <div class="field"><label for="q_first">First name</label><input type="text" id="q_first" name="firstName" value="${filters.firstName ?? ''}"></div>
-      <div class="field"><label for="q_cid">Client ID</label><input type="text" id="q_cid" name="clientId" value="${filters.clientId ?? ''}"></div>
-      <div class="buttons"><button class="primary">Filter</button> <a href="/clients">Clear</a></div>
-    </form></section>
-    <section class="panel">
-      ${rows.length === 0 ? html`<p class="empty">No clients match.</p>` : html`<table>
-        <thead><tr><th>Client Id</th><th>Last Name</th><th>First Name</th><th>File Action</th><th>Date Entered</th><th>Effective Date of Action</th><th>Notes</th><th>Correction</th><th>Staff</th></tr></thead>
-        <tbody>${rows.map((c) => html`<tr>
-          <td><a href="/clients/${c.id}">${c.clientId}</a></td><td>${c.lastName}</td><td>${c.firstName}</td>
-          <td>${optionLabel(FILE_ACTIONS, c.fileAction)}</td><td>${mdY(c.dateEntered)}</td><td>${mdY(c.effectiveDate)}</td>
-          <td>${c.notes}</td><td>${c.correction ? 'Yes' : ''}</td><td>${c.staffName}</td></tr>`)}</tbody></table>`}
-      <div class="pager">
-        ${page > 1 && html`<a href="/clients?${queryFor(page - 1)}">← Previous</a>`}
-        <span class="muted">Page ${page} of ${pages} (${total} ${total === 1 ? 'client' : 'clients'})</span>
-        ${page < pages && html`<a href="/clients?${queryFor(page + 1)}">Next →</a>`}
-      </div>
-    </section>`,
+      <form class="buttons" novalidate><button class="danger">Delete</button> <a href="#/">Cancel</a></form></section>`,
   });
 }
 
@@ -194,12 +172,10 @@ function incomeDetail(row) {
 
 const rowActions = (base, id) => html`<td class="acts"><a href="${base}/${id}/edit">Edit</a> · <a href="${base}/${id}/delete">Delete</a></td>`;
 
-export function clientViewPage({ user, ws, flash }) {
-  const { client: c, unit, calc } = ws;
-  const base = `/clients/${c.id}`;
-  const r = calc.rent;
+/** The rent table rows: [label, amount, note, isKeyRow]. Shared by the client page and the report. */
+export function rentRowsFor(r, unit) {
   const mixed = r.mixed;
-  const rentRows = [
+  return [
     ['Contract Rent', r.contractRent, ''],
     ['Utility Allowance', r.utilityAllowance, unit ? r.utilityNote : ''],
     ['Gross Rent', r.grossRent, ''],
@@ -212,17 +188,25 @@ export function clientViewPage({ user, ws, flash }) {
     [mixed ? 'Mixed Family UAP' : 'UAP', r.uap, ''],
     [mixed ? 'Mixed Family Tenant Rent to Owner' : 'Tenant Rent to Owner', r.tenantRentToOwner, '', true],
   ];
+}
+
+export function clientViewPage({ ws }) {
+  const { client: c, unit, calc } = ws;
+  const base = '#';
+  const rentRows = rentRowsFor(calc.rent, unit);
   const totals = (label, annual, monthly) => html`<table><thead><tr><th></th><th class="num">Annual</th><th class="num">Monthly</th></tr></thead>
     <tbody><tr class="key"><td>${label}</td><td class="num">${usd(annual)}</td><td class="num">${usd(monthly)}</td></tr></tbody></table>`;
 
-  return layout({
-    title: 'Client', user, clientId: c.id,
+  return page({
+    title: 'Client',
     body: html`
     <div class="pagehead">
       <h2>${c.clientId}${(c.firstName || c.lastName) && html` · ${c.firstName} ${c.lastName}`}</h2>
-      <div class="actions"><form method="post" action="${base}/duplicate"><input type="hidden" name="_csrf" value="${user.csrf}"><button class="plain">Duplicate Client</button></form></div>
+      <div class="actions">
+        <a class="button" href="${base}/report">Print report (PDF)</a>
+        <button type="button" class="plain" data-action="duplicate" title="Start a separate client file from a copy of this one">Duplicate as new client</button>
+      </div>
     </div>
-    ${flash && html`<div class="flash" role="status">${flash}</div>`}
     ${calc.warnings.length > 0 && html`<div class="warnings" role="note"><h2>Check before relying on this worksheet</h2>
       <ul>${calc.warnings.map((w) => html`<li>${w}</li>`)}</ul></div>`}
 
@@ -292,24 +276,38 @@ export function clientViewPage({ user, ws, flash }) {
       </tbody></table>
     </section>
 
-    <footer class="updated">Last updated by: ${c.lastUpdatedByName ?? '—'}</footer>`,
+    <section class="panel finish">
+      <div><h2>Calculation complete?</h2>
+        <p class="muted">Print a report of the whole calculation, or save it as a PDF from the print window.</p></div>
+      <a class="button big" href="${base}/report">Print report (PDF)</a>
+    </section>
+
+    <footer class="updated">Last updated by: ${c.lastUpdatedByName ?? '—'}${c.updatedAt && html` on ${mdY(c.updatedAt.slice(0, 10))}`}</footer>`,
   });
 }
 
-export function userPage({ user, values, errors = {}, flash }) {
-  const field = (name, label, type = 'text', auto = 'off') => html`<div class="field ${errors[name] && 'bad'}"><label for="u_${name}">${label}</label>
-    <input type="${type}" id="u_${name}" name="${name}" value="${type === 'password' ? '' : values[name] ?? ''}" autocomplete="${auto}">
-    ${errors[name] && html`<div class="error">${errors[name]}</div>`}</div>`;
-  return layout({
-    title: 'User Info', user,
-    body: html`<div class="pagehead"><h2>Update User Info</h2></div>
-    ${flash && html`<div class="flash" role="status">${flash}</div>`}
-    <form class="record" method="post" action="/user"><input type="hidden" name="_csrf" value="${user.csrf}">
-      <fieldset><div class="grid">${field('displayName', 'Display name')}${field('userName', 'Username', 'text', 'username')}</div></fieldset>
-      <fieldset><legend>Change password (leave blank to keep the current one)</legend>
-        <div class="grid">${field('newPassword', 'New password', 'password', 'new-password')}${field('confirmPassword', 'Confirm new password', 'password', 'new-password')}</div></fieldset>
-      <fieldset><div class="grid">${field('currentPassword', 'Current password (required to save)', 'password', 'current-password')}</div></fieldset>
-      <p class="buttons"><button class="primary">Save</button></p>
-    </form>`,
+// ---------- version and change log ----------
+
+export function aboutPage({ build, schedules }) {
+  const sizeName = (s) => (s === -1 ? 'SRO' : `${s} BR`);
+  return page({
+    title: 'Version',
+    body: html`
+    <div class="pagehead"><h2>Version ${build.version}</h2></div>
+    <section class="panel"><h2>Help</h2>
+      <p>Questions or something not working? Email <a href="${helpLink(build.version)}">${HELP_EMAIL}</a>.</p></section>
+    <section class="panel"><h2>Schedules built into this version</h2>
+      <table><thead><tr><th>Schedule</th><th>Effective</th><th>Contents</th></tr></thead><tbody>
+        ${schedules.summary.paymentStandards.map((p) => html`<tr><td>Payment standards</td><td>${mdY(p.effective)}</td>
+          <td>${p.zips.toLocaleString('en-US')} zip codes; sizes ${p.sizes.map(sizeName).join(', ')}</td></tr>`)}
+        <tr><td>Utility allowances</td><td>${schedules.summary.utilityAllowances.effective.map(mdY).join(', ') || '—'}</td>
+          <td>${schedules.summary.utilityAllowances.rows.toLocaleString('en-US')} ${schedules.summary.utilityAllowances.rows === 1 ? 'entry' : 'entries'}</td></tr>
+      </tbody></table>
+      <p class="muted">A worksheet uses the newest schedule that is effective on or before its Effective Date of Action.</p>
+    </section>
+    <section class="panel"><h2>Change log</h2>
+      ${build.changes.map((c) => html`<div class="change"><h3>Version ${c.version} <span class="muted">${mdY(c.date)}</span></h3>
+        <ul>${c.items.map((i) => html`<li>${i}</li>`)}</ul></div>`)}
+    </section>`,
   });
 }

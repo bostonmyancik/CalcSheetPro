@@ -1,0 +1,93 @@
+{
+  "app": "CalcSheetPro",
+  "formatVersion": 2,
+  "appVersion": "2.0.0",
+  "savedAt": "2026-12-22T15:00:00.000Z",
+  "savedBy": "Sample Staff",
+  "nextId": 6,
+  "client": {
+    "clientId": "RCP TESTING 001",
+    "firstName": "Test",
+    "lastName": "Household",
+    "fileAction": 2,
+    "dateEntered": "2026-12-22",
+    "effectiveDate": "2027-01-31",
+    "subsidyType": "Tenant Based",
+    "mtw": 0,
+    "correction": 0,
+    "noEIE": 0,
+    "forceEIE": 0,
+    "mixedFamily": 0,
+    "numEligible": null,
+    "numIneligible": null,
+    "not10percent": 0,
+    "mix10percent": 0,
+    "notes": "Made-up household for trying the tool. Not a real client.",
+    "disabledHousehold": 0,
+    "elderlyHousehold": 1,
+    "numDisabledAdult": 0,
+    "numAdultFullTimeStudent": 0,
+    "numDependent": 2,
+    "lookingForWork": 0,
+    "staffName": "Sample Staff",
+    "lastUpdatedByName": "Sample Staff",
+    "createdAt": "2026-12-22T15:00:00.000Z",
+    "updatedAt": "2026-12-22T15:00:00.000Z",
+    "incomes": [
+      {
+        "id": 2,
+        "householdMember": 1,
+        "incomeType": 15,
+        "notes": "Test wage",
+        "rate": 20,
+        "hours": 40,
+        "hourlyFrequency": 52
+      },
+      {
+        "id": 3,
+        "householdMember": 2,
+        "incomeType": 2,
+        "notes": "Test child support",
+        "childSupportMonths": 6,
+        "childSupportPymt": "145.00\n175.50\n133.75"
+      }
+    ],
+    "assets": [
+      {
+        "id": 4,
+        "householdMember": 1,
+        "assetType": 2,
+        "assetValue": 6000,
+        "annualAmount": 0,
+        "notes": "Test savings"
+      }
+    ],
+    "expenses": [
+      {
+        "id": 5,
+        "householdMember": 2,
+        "deductionType": "Other Expense",
+        "notes": "Test childcare",
+        "paymentAmount1": 100,
+        "paymentFrequency1": 52
+      }
+    ],
+    "unit": {
+      "zipCode": "01570",
+      "unitType": 52,
+      "bedroomSize": 2,
+      "voucherSize": 2,
+      "contractRent": 1500,
+      "utilities": [
+        {
+          "utility": 1,
+          "fuel": 1
+        },
+        {
+          "utility": 4,
+          "fuel": null
+        }
+      ]
+    }
+  }
+}

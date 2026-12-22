@@ -1,5 +1,5 @@
-// Field definitions (spec section 2). Each list drives the database columns,
-// the form, and server-side validation, so a field is defined once.
+// Field definitions (spec section 2). Each list drives the form, the validation
+// and what is kept in the data file, so a field is defined once.
 import { parsePaymentLines } from './calc.js';
 
 export const FREQ_ALL = [[1, 'Annual'], [12, 'Monthly'], [52, 'Weekly'], [26, 'Bi-Weekly'], [24, 'Semi-Monthly'], [4, 'Quarterly']];
@@ -120,8 +120,6 @@ export const UNIT_FIELDS = [
   { name: 'utilityOverride', label: 'Utility Allowance Override', type: 'money', group: 'Overrides', help: 'This will override all utilities listed below.' },
   { name: 'uaOverrideNote', label: 'UA Override Note', type: 'text', group: 'Overrides' },
 ];
-
-export const sqlType = (f) => ({ int: 'INTEGER', bool: 'INTEGER', money: 'REAL', decimal: 'REAL' }[f.type] ?? (f.type === 'enum' && typeof f.options[0][0] === 'number' ? 'INTEGER' : 'TEXT'));
 
 export function defaults(fields) {
   const out = {};
