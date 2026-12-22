@@ -18,4 +18,5 @@ and what its effective date is.
 - The tool shows its version number and this change log, and writes the version into client files and reports.
 - Help link in the top bar for emailing support.
 - Schedule data: payment standards are HUD FY27 Small Area FMRs at 100%, 635 Massachusetts zip codes, effective 10-01-2026 (unchanged from version 0.1.0).
-- Schedule data: utility allowances still hold only the four values observed in the source tool (unchanged from version 0.1.0).
+- Schedule data: utility allowances are now loaded from the utility allowance breakdown workbook: all seven unit types, sizes 0 to 5 (0 to 4 for Mobile Home), SRO using the 0-bedroom figure, effective 10-01-2026.
+- Trash, and Heat Pump as a fuel for heating and water heating, can now be chosen as tenant-paid utilities.

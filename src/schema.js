@@ -23,14 +23,17 @@ export const UNIT_TYPES = [
   [30, 'Mobile Home'], [51, 'Older Home Converted (Semi-Detached)'], [52, 'Older Multi Family (Low Rise)'],
 ];
 export const BEDROOM_SIZES = [[-1, 'SRO'], ...[0, 1, 2, 3, 4, 5, 6, 7].map((b) => [b, String(b)])];
-export const FUELS = { 1: 'Natural Gas', 2: 'Oil', 3: 'Bottle Gas', 4: 'Electric' };
+// Fuel 5 (Heat Pump) and utility 7 (Trash) are not in the source tool: they were added
+// (2026-12-22) because the utility allowance schedule has lines for them. Their ids are ours.
+export const FUELS = { 1: 'Natural Gas', 2: 'Oil', 3: 'Bottle Gas', 4: 'Electric', 5: 'Heat Pump' };
 export const UTILITIES = [
-  { id: 1, label: 'Heating', fuels: [1, 3, 4, 2] },
+  { id: 1, label: 'Heating', fuels: [1, 3, 4, 5, 2] },
   { id: 2, label: 'Cooking', fuels: [1, 3, 4] },
-  { id: 3, label: 'Water Heating', fuels: [1, 3, 2, 4] },
+  { id: 3, label: 'Water Heating', fuels: [1, 3, 2, 4, 5] },
   { id: 4, label: 'Electric', fuels: [] },
   { id: 5, label: 'Water', fuels: [] },
   { id: 6, label: 'Sewer', fuels: [] },
+  { id: 7, label: 'Trash', fuels: [] },
   { id: 8, label: 'Range', fuels: [] },
   { id: 10, label: 'Refrigerator', fuels: [] },
   { id: 12, label: 'Air Conditioning', fuels: [] },
