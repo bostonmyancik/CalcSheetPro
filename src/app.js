@@ -63,8 +63,8 @@ function fileStatus() {
   const f = state.file;
   if (!state.doc) return { open: false };
   if (f.saved) return { open: true, status: `${f.name} · all changes saved` };
-  if (f.handle && !f.failed) return { open: true, status: `${f.name} · saving…` };
-  const where = f.draft ? 'changes are kept in this browser only' : 'CHANGES ARE NOT SAVED';
+  if (f.handle && !f.failed) return { open: true, busy: true, status: `${f.name} · saving…` };
+  const where = f.draft ? 'kept in this browser only' : 'CHANGES ARE NOT SAVED';
   if (f.failed) return { open: true, needsSave: true, status: `Could not save to ${f.name} · ${where}` };
   return { open: true, needsSave: true, status: `${f.name ? 'Changed since it was saved to a file' : 'Not saved to a file yet'} · ${where}` };
 }

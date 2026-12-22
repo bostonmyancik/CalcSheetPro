@@ -25,19 +25,27 @@ const page = (p) => p;
 export const HELP_EMAIL = 'mhajec@rcapsolutions.org';
 const helpLink = (version) => `mailto:${HELP_EMAIL}?subject=${encodeURIComponent(`Rent Calculator help (version ${version})`)}`;
 
-/** The bar across the top. `file` = { open, status, needsSave }. */
+const initials = (name) => String(name).split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+const ICON = { // drawn inline: the page loads nothing from outside itself
+  plus: html`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
+  folder: html`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
+  print: html`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z"/></svg>`,
+};
+
+/** The bar across the top. `file` = { open, status, needsSave, busy }. */
 export function headerView({ title, user, file, version }) {
   return html`
-  <h1>EOHLC Rent Calculator - RCAP - ${title}</h1>
+  <h1 class="brand"><a href="#/"><span class="mark" aria-hidden="true">RC</span><span>Rent Calculator<small>EOHLC · RCAP</small></span></a></h1>
   ${user && html`<nav>
-    ${file.open && html`<a href="#/">Main Client Page</a>`}
-    <a href="#/new">New client</a>
+    ${file.open && html`<a href="#/" class="${title === 'Client' && 'on'}">Client page</a>`}
+    <a href="#/new" class="${title.startsWith('New Client') && 'on'}">New client</a>
     <button type="button" data-action="open">Open client file</button>
-    ${file.open && html`<span class="file ${file.needsSave && 'warn'}" role="status">${file.status}</span>`}
+    <span class="grow"></span>
+    ${file.open && html`<span class="file ${file.needsSave ? 'warn' : file.busy ? 'busy' : 'ok'}" role="status">${file.status}</span>`}
     ${file.needsSave && html`<button type="button" data-action="save" class="attn">Save to a file</button>`}
-    <a href="#/user" class="${!file.open && 'right'}" title="Change who is using the calculator">${user}</a>
-    <a href="#/about" title="Version and change log">v${version}</a>
-    <a href="${helpLink(version)}" title="Email ${HELP_EMAIL} for help">Help</a>
+    <a href="#/user" class="user" title="Change who is using the calculator"><span class="avatar" aria-hidden="true">${initials(user)}</span>${user}</a>
+    <a href="#/about" class="quiet" title="Version and change log">v${version}</a>
+    <a href="${helpLink(version)}" class="quiet" title="Email ${HELP_EMAIL} for help">Help</a>
   </nav>`}`;
 }
 
@@ -45,12 +53,14 @@ export function headerView({ title, user, file, version }) {
 export function startPage() {
   return page({
     title: 'Start',
-    body: html`<section class="panel start">
+    body: html`<section class="start">
       <h2>Which client are you working on?</h2>
       <p class="muted">Each client is kept in their own file. Once a client has a file, every change you make is saved to it as you go.</p>
       <div class="choices">
-        <a class="button big" href="#/new">Start a new client</a>
-        <button type="button" class="plain big" data-action="open">Open a client file</button>
+        <a class="choice" href="#/new"><span class="ico">${ICON.plus}</span><strong>Start a new client</strong>
+          <span>Enter the file details and choose where to keep the client's file.</span></a>
+        <button type="button" class="choice" data-action="open"><span class="ico">${ICON.folder}</span><strong>Open a client file</strong>
+          <span>Carry on with a client you saved earlier.</span></button>
       </div>
     </section>`,
   });
@@ -170,7 +180,7 @@ function incomeDetail(row) {
   return (row.excluded ? 'Excluded income; ' : '') + parts.join('; ');
 }
 
-const rowActions = (base, id) => html`<td class="acts"><a href="${base}/${id}/edit">Edit</a> · <a href="${base}/${id}/delete">Delete</a></td>`;
+const rowActions = (base, id) => html`<td class="acts"><a href="${base}/${id}/edit">Edit</a><a class="del" href="${base}/${id}/delete">Delete</a></td>`;
 
 /** The rent table rows: [label, amount, note, isKeyRow]. Shared by the client page and the report. */
 export function rentRowsFor(r, unit) {
@@ -194,19 +204,27 @@ export function clientViewPage({ ws }) {
   const { client: c, unit, calc } = ws;
   const base = '#';
   const rentRows = rentRowsFor(calc.rent, unit);
-  const totals = (label, annual, monthly) => html`<table><thead><tr><th></th><th class="num">Annual</th><th class="num">Monthly</th></tr></thead>
-    <tbody><tr class="key"><td>${label}</td><td class="num">${usd(annual)}</td><td class="num">${usd(monthly)}</td></tr></tbody></table>`;
+  const totals = (label, annual, monthly) => html`<span>${label}</span>
+    <div><strong>${usd(annual)}</strong> a year</div><div><strong>${usd(monthly)}</strong> a month</div>`;
+  const r = calc.rent;
 
   return page({
     title: 'Client',
     body: html`
     <div class="pagehead">
-      <h2>${c.clientId}${(c.firstName || c.lastName) && html` · ${c.firstName} ${c.lastName}`}</h2>
+      <div><p class="eyebrow">Client ${c.clientId}</p>
+        <h2>${[c.firstName, c.lastName].filter(Boolean).join(' ') || c.clientId}</h2></div>
       <div class="actions">
-        <a class="button" href="${base}/report">Print report (PDF)</a>
+        <a class="button" href="${base}/report">${ICON.print}Print report (PDF)</a>
         <button type="button" class="plain" data-action="duplicate" title="Start a separate client file from a copy of this one">Duplicate as new client</button>
       </div>
     </div>
+    ${unit && html`<section class="summary" aria-label="Result">
+      <div class="stat main"><span>${rentRows[10][0]}</span><strong>${usd(r.tenantRentToOwner)}</strong><em>per month</em></div>
+      <div class="stat"><span>${rentRows[8][0]}</span><strong>${usd(r.hapToOwner)}</strong><em>per month${r.uap > 0 ? `, plus ${usd(r.uap)} UAP` : ''}</em></div>
+      <div class="stat"><span>${rentRows[5][0]}</span><strong>${usd(r.familyShare)}</strong><em>${r.rentBurdenPct !== null ? `${r.rentBurdenPct}% of adjusted income` : 'per month'}</em></div>
+      <div class="stat"><span>Adjusted income</span><strong>${usd(calc.deductions.adjustedMonthly)}</strong><em>per month · ${usd(calc.deductions.adjustedAnnual)} a year</em></div>
+    </section>`}
     ${calc.warnings.length > 0 && html`<div class="warnings" role="note"><h2>Check before relying on this worksheet</h2>
       <ul>${calc.warnings.map((w) => html`<li>${w}</li>`)}</ul></div>`}
 
@@ -243,9 +261,9 @@ export function clientViewPage({ ws }) {
         </tbody></table>`}
     </section>
 
-    <section class="panel">${totals('Total Gross Income', calc.grossAnnual, calc.grossMonthly)}</section>
+    <section class="band">${totals('Total Gross Income', calc.grossAnnual, calc.grossMonthly)}</section>
 
-    <section class="panel"><h2>Deductions <span class="actions"><a href="${base}/deductions">Edit global deductions</a> · <a href="${base}/expenses/new">Add expense</a></span></h2>
+    <section class="panel"><h2>Deductions <span class="actions"><a href="${base}/deductions">Edit global deductions</a><a href="${base}/expenses/new">Add expense</a></span></h2>
       ${calc.deductions.lines.length === 0 ? html`<p class="empty">No deductions.</p>` : html`<table>
         <thead><tr><th>Deduction</th><th>Detail</th><th class="num">Annual</th><th></th></tr></thead><tbody>
         ${calc.deductions.lines.map((l) => html`<tr><td>${l.label}</td>
@@ -256,7 +274,7 @@ export function clientViewPage({ ws }) {
         </tbody></table>`}
     </section>
 
-    <section class="panel">${totals('Total Adjusted Income', calc.deductions.adjustedAnnual, calc.deductions.adjustedMonthly)}</section>
+    <section class="band">${totals('Total Adjusted Income', calc.deductions.adjustedAnnual, calc.deductions.adjustedMonthly)}</section>
 
     <section class="panel"><h2>Unit Information &amp; Fees <span class="actions"><a href="${base}/unit">${unit ? 'Edit' : 'Enter unit'}</a></span></h2>
       ${!unit ? html`<p class="empty">No unit entered.</p>` : html`<dl class="facts">
@@ -279,7 +297,7 @@ export function clientViewPage({ ws }) {
     <section class="panel finish">
       <div><h2>Calculation complete?</h2>
         <p class="muted">Print a report of the whole calculation, or save it as a PDF from the print window.</p></div>
-      <a class="button big" href="${base}/report">Print report (PDF)</a>
+      <a class="button big" href="${base}/report">${ICON.print}Print report (PDF)</a>
     </section>
 
     <footer class="updated">Last updated by: ${c.lastUpdatedByName ?? '—'}${c.updatedAt && html` on ${mdY(c.updatedAt.slice(0, 10))}`}</footer>`,

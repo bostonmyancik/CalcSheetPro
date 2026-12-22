@@ -3,108 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gxmg0T0HRuu/kwmyE7dMugCeeKDrNZTxwpmV4Jhbw/0='; style-src 'sha256-EMJ4a6ZIjXxJ3/Sd8dhEuE40XGHJ7BXlesfZ6EiRtkI='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8H8a2atymzxV185/nYXQkEsn75zBLjlt4XW8Pqzr3aI='; style-src 'sha256-ejVXnR7xFGWkSk/nif6hNiaST81phSUPZv3jWGe/akg='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>EOHLC Rent Calculator</title>
 <style>
 :root {
-  --ink: #1c2530; --muted: #5d6b7a; --line: #d5dce4; --bg: #f4f6f8; --panel: #fff;
-  --brand: #14466b; --brand-ink: #fff; --accent: #0b6fb8; --danger: #a4262c; --warn-bg: #fff6dc; --warn-line: #e3c76a;
+  --ink: #0f1b2d; --muted: #5b6b80; --line: #e2e8f0; --bg: #f4f6fa; --panel: #fff;
+  --brand: #173a63; --brand-ink: #fff; --accent: #2563eb; --accent-dark: #1d4fd0; --accent-soft: #eaf1fe;
+  --danger: #c0362c; --danger-soft: #fdeeec; --ok: #15803d; --ok-soft: #e8f6ee;
+  --warn: #a16207; --warn-bg: #fff8e1; --warn-line: #f1d48a;
+  --radius: 14px; --shadow: 0 1px 2px rgba(15, 27, 45, .05), 0 4px 16px rgba(15, 27, 45, .06);
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
-a { color: var(--accent); }
-header.top { background: var(--brand); color: var(--brand-ink); padding: 12px 24px 0; }
-header.top h1 { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
-header.top nav { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
-header.top nav a, header.top nav button {
-  color: var(--brand-ink); text-decoration: none; padding: 8px 14px; border-radius: 6px 6px 0 0; font: inherit;
-  background: rgba(255,255,255,.12); border: 0; cursor: pointer;
+html { scroll-padding-top: 80px; }
+body { margin: 0; font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 2px; }
+h2, h3 { letter-spacing: -.01em; }
+svg { flex: none; }
+
+/* ---------- top bar ---------- */
+header.top {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 28px; min-height: 60px; padding: 8px 24px;
+  background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
 }
-header.top nav a:hover, header.top nav button:hover { background: rgba(255,255,255,.26); }
-header.top nav form { margin: 0 0 0 auto; }
-header.top nav .who { margin-left: auto; padding: 8px 10px; opacity: .85; }
-header.top nav .who + form { margin-left: 0; }
-main { max-width: 1080px; margin: 24px auto 48px; padding: 0 24px; }
-section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; margin-bottom: 18px; }
-section.panel > h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: baseline; gap: 12px; }
-section.panel > h2 .actions { margin-left: auto; font-size: 14px; font-weight: 400; }
+.brand { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.15; }
+.brand a { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: .06em; }
+.brand .mark {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: #fff; font-size: 13px; letter-spacing: .02em;
+  background: linear-gradient(135deg, var(--accent), var(--brand));
+}
+header.top nav { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+header.top nav .grow { flex: 1; }
+header.top nav > a, header.top nav > button {
+  display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 500; color: #33435a; text-decoration: none;
+  padding: 7px 12px; border-radius: 9px; border: 0; background: none; cursor: pointer; white-space: nowrap;
+}
+header.top nav > a:hover, header.top nav > button:hover { background: #edf1f7; color: var(--ink); }
+header.top nav > a.on { background: var(--accent-soft); color: var(--accent-dark); }
+header.top nav > a.quiet { color: var(--muted); font-weight: 400; padding-inline: 8px; }
+header.top nav > button.attn { background: var(--accent); color: #fff; font-weight: 600; }
+header.top nav > button.attn:hover { background: var(--accent-dark); color: #fff; }
+header.top nav .file {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 12px; border-radius: 999px; margin-right: 4px;
+  background: var(--ok-soft); color: #14613a; max-width: 46ch;
+}
+header.top nav .file::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+header.top nav .file.busy { background: #eef2f7; color: var(--muted); }
+header.top nav .file.busy::before { background: var(--muted); animation: pulse 1s ease-in-out infinite; }
+header.top nav .file.warn { background: var(--warn-bg); color: #7a4b05; font-weight: 500; }
+header.top nav .file.warn::before { background: #d97706; }
+@keyframes pulse { 50% { opacity: .25; } }
+.avatar { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 11px; font-weight: 600; }
+
+/* ---------- page ---------- */
+main { max-width: 1040px; margin: 28px auto 64px; padding: 0 24px; }
+.pagehead { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.pagehead h2 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+.pagehead .actions { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+.eyebrow { margin: 0 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+section.panel { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 24px; margin-bottom: 18px; }
+section.panel > h2 { margin: 0 0 14px; font-size: 17px; font-weight: 650; display: flex; align-items: center; gap: 12px; }
+section.panel > h2 .actions { margin-left: auto; display: flex; gap: 8px; font-size: 13px; font-weight: 500; }
+section.panel > h2 .actions a { text-decoration: none; padding: 5px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-dark); }
+section.panel > h2 .actions a:hover { background: #dbe7fd; }
+.muted, td.note { color: var(--muted); }
+.empty { color: var(--muted); margin: 4px 0; padding: 14px 16px; background: #f8fafc; border: 1px dashed #cfd8e3; border-radius: 10px; }
+
+/* ---------- tables ---------- */
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { white-space: nowrap; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding-block: 6px; }
+th:first-child, td:first-child { padding-left: 4px; }
+th:last-child, td:last-child { padding-right: 4px; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-td.acts { white-space: nowrap; text-align: right; }
-tr.total td { font-weight: 600; border-top: 2px solid var(--ink); border-bottom: 0; }
-tr.key td { font-weight: 600; background: #eef4f9; }
-td.note, .muted { color: var(--muted); }
-.empty { color: var(--muted); font-style: italic; margin: 4px 0; }
-dl.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 24px; margin: 0; }
-dl.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-dl.facts dd { margin: 0; }
-dl.facts + table { margin-top: 14px; }
-.warnings { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 12px 20px; margin-bottom: 18px; }
-.warnings h2 { font-size: 15px; margin: 0 0 6px; }
+tbody tr:last-child td { border-bottom: 0; }
+tr.total td { font-weight: 650; border-top: 2px solid var(--ink); border-bottom: 0; }
+tr.key td { font-weight: 700; font-size: 16px; background: var(--accent-soft); color: var(--brand); border: 0; padding-block: 13px; }
+tr.key td:first-child { border-radius: 10px 0 0 10px; padding-left: 14px; }
+tr.key td:last-child { border-radius: 0 10px 10px 0; }
+td.acts { white-space: nowrap; text-align: right; font-size: 13px; }
+td.acts a { text-decoration: none; padding: 3px 9px; border-radius: 7px; color: #33435a; font-weight: 500; }
+td.acts a:hover { background: #edf1f7; }
+td.acts a.del:hover { background: var(--danger-soft); color: var(--danger); }
+dl.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 24px; margin: 0; }
+dl.facts dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+dl.facts dd { margin: 1px 0 0; font-weight: 500; }
+dl.facts + table { margin-top: 18px; }
+
+/* ---------- client page ---------- */
+.summary { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.stat { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat span { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.stat strong { font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat em { font-style: normal; font-size: 12.5px; color: var(--muted); }
+.stat.main { background: linear-gradient(135deg, var(--accent), var(--brand)); color: #fff; }
+.stat.main span, .stat.main em { color: rgba(255, 255, 255, .82); }
+.stat.main strong { font-size: 34px; }
+.band { display: grid; grid-template-columns: 1fr auto auto; gap: 28px; align-items: baseline; margin-bottom: 18px; padding: 14px 24px; border-radius: var(--radius); background: var(--brand); color: #fff; }
+.band span { font-weight: 600; }
+.band div { font-size: 13px; color: rgba(255, 255, 255, .8); white-space: nowrap; }
+.band strong { font-size: 20px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; margin-right: 3px; }
+.warnings { background: var(--warn-bg); border: 1px solid var(--warn-line); border-left: 5px solid #e0a31a; border-radius: 12px; padding: 14px 20px; margin-bottom: 18px; }
+.warnings h2 { font-size: 15px; margin: 0 0 6px; color: #6b4406; }
 .warnings ul { margin: 0; padding-left: 20px; }
-form.record fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 16px; padding: 12px 16px 16px; background: var(--panel); }
-form.record legend { font-weight: 600; padding: 0 6px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px 20px; align-items: start; }
+section.finish { display: flex; align-items: center; gap: 20px; background: var(--accent-soft); box-shadow: none; border: 1px solid #cfdffb; }
+section.finish > div { flex: 1; }
+section.finish h2 { margin: 0 0 2px; font-size: 17px; }
+section.finish p { margin: 0; }
+footer.updated { color: var(--muted); font-size: 13px; text-align: center; margin-top: 22px; }
+
+/* ---------- buttons ---------- */
+button.primary, a.button, button.plain, button.danger {
+  display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 600; font-size: 14px; line-height: 1.3;
+  padding: 9px 16px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; text-decoration: none;
+  transition: background .12s, box-shadow .12s;
+}
+button.primary:hover, a.button:hover { background: var(--accent-dark); border-color: var(--accent-dark); box-shadow: 0 2px 8px rgba(37, 99, 235, .3); }
+button.plain, a.button.plain { background: #fff; color: var(--ink); border-color: #cfd8e3; }
+button.plain:hover, a.button.plain:hover { background: #f3f6fa; border-color: #b6c2d1; box-shadow: none; }
+button.danger { border-color: var(--danger); background: var(--danger); }
+button.danger:hover { background: #a32c23; }
+a.button.big, button.big { padding: 12px 22px; font-size: 15.5px; border-radius: 12px; }
+.buttons { display: flex; gap: 14px; align-items: center; }
+.buttons > a:not(.button) { color: var(--muted); font-weight: 500; }
+
+/* ---------- forms ---------- */
+form.record fieldset { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); margin: 0 0 16px; padding: 18px 24px 22px; background: var(--panel); min-width: 0; }
+form.record legend { float: left; width: 100%; font-weight: 650; font-size: 16px; padding: 0; margin-bottom: 14px; }
+form.record legend + * { clear: both; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px 20px; align-items: start; }
 .grid.pairs { grid-template-columns: repeat(2, minmax(0, 320px)); }
-.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 3px; }
-.field.check label { font-weight: 400; font-size: 15px; display: flex; gap: 8px; align-items: flex-start; }
+.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #26364c; }
+.field.check label { font-weight: 400; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; color: var(--ink); margin: 0; cursor: pointer; }
 .field.wide { grid-column: 1 / -1; }
 input[type=text], input[type=password], input[type=date], select, textarea {
-  width: 100%; padding: 7px 9px; font: inherit; border: 1px solid #aab4bf; border-radius: 5px; background: #fff; color: inherit;
+  width: 100%; padding: 9px 12px; font: inherit; border: 1px solid #c7d1dd; border-radius: 9px; background: #fff; color: inherit;
+  transition: border-color .12s, box-shadow .12s;
 }
-textarea { min-height: 96px; }
-input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.help { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
-.error { font-size: 13px; color: var(--danger); margin-top: 3px; font-weight: 600; }
-.field.bad input, .field.bad select, .field.bad textarea { border-color: var(--danger); }
-.errorbox { border: 1px solid var(--danger); color: var(--danger); background: #fdeeee; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
-.flash { border: 1px solid #7fb58a; background: #ebf7ee; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
-.buttons { display: flex; gap: 12px; align-items: center; }
-button.primary, a.button, button.plain {
-  font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--brand); background: var(--brand); color: #fff; cursor: pointer; text-decoration: none; display: inline-block;
-}
-button.plain, a.button.plain { background: #fff; color: var(--brand); }
-button.danger { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--danger); background: var(--danger); color: #fff; cursor: pointer; }
-.pagehead { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-.pagehead h2 { margin: 0; font-size: 20px; }
-.pagehead .actions { margin-left: auto; display: flex; gap: 10px; }
-.pagehead form { margin: 0; }
-form.filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 14px; align-items: end; }
-.pager { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
-.utilrow { display: grid; grid-template-columns: 200px minmax(0, 240px); gap: 12px; align-items: center; padding: 4px 0; }
-footer.updated { color: var(--muted); font-size: 13px; }
-.login { max-width: 380px; margin: 60px auto; }
-@media print { header.top nav, .actions, td.acts { display: none; } body { background: #fff; } }
+input[type=checkbox] { width: 17px; height: 17px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+textarea { min-height: 96px; resize: vertical; }
+input:hover, select:hover, textarea:hover { border-color: #9fb0c3; }
+input[type=text]:focus, input[type=date]:focus, select:focus, textarea:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, .2); }
+button:focus-visible, a:focus-visible, input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.help { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.error { font-size: 13px; color: var(--danger); margin-top: 4px; font-weight: 600; }
+.field.bad input, .field.bad select, .field.bad textarea { border-color: var(--danger); background: #fffafa; }
+.errorbox, .flash { padding: 12px 16px; border-radius: 12px; margin-bottom: 18px; font-weight: 500; }
+.errorbox { border: 1px solid #f0b9b3; color: #8f241c; background: var(--danger-soft); }
+.flash { border: 1px solid #b7dfc6; color: #14613a; background: var(--ok-soft); }
+.utilrow { display: grid; grid-template-columns: 200px minmax(0, 240px); gap: 12px; align-items: center; padding: 5px 0; clear: both; }
+.utilrow label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.login { max-width: 420px; margin: 9vh auto; }
 
-/* ---------- single-file app additions ---------- */
-header.top nav .file { margin-left: auto; padding: 8px 10px; opacity: .9; font-size: 14px; }
-header.top nav button.attn { background: #fff; color: var(--brand); font-weight: 600; }
-header.top nav a.right { margin-left: auto; }
-header.top nav .file.warn { color: #ffe08a; font-weight: 600; }
-section.start { text-align: center; padding: 44px 24px 48px; max-width: 640px; margin: 40px auto; }
-section.start h2 { display: block; font-size: 22px; margin-bottom: 8px; }
-section.start .choices { display: flex; gap: 14px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
-a.button.big, button.big { padding: 11px 22px; font-size: 16px; font-weight: 600; }
-section.finish { display: flex; align-items: center; gap: 20px; border-color: var(--brand); border-width: 2px; }
-section.finish > div { flex: 1; }
-section.finish h2 { margin: 0 0 2px; font-size: 16px; }
-section.finish p { margin: 0; }
-.change h3 { font-size: 15px; margin: 14px 0 4px; }
+/* ---------- start, version ---------- */
+section.start { text-align: center; max-width: 720px; margin: 9vh auto 0; }
+section.start h2 { font-size: 30px; letter-spacing: -.02em; margin: 0 0 8px; }
+section.start > p { margin: 0 auto; max-width: 52ch; font-size: 16px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+.choice {
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; font: inherit; color: var(--ink); text-decoration: none; cursor: pointer;
+  background: var(--panel); border: 1px solid transparent; border-radius: 16px; box-shadow: var(--shadow); padding: 22px 24px; transition: transform .12s, box-shadow .12s, border-color .12s;
+}
+.choice:hover { transform: translateY(-2px); border-color: #b9cdf8; box-shadow: 0 8px 28px rgba(37, 99, 235, .16); }
+.choice strong { font-size: 17px; }
+.choice > span:last-child { color: var(--muted); font-size: 14px; }
+.choice .ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); margin-bottom: 8px; }
+.choice:first-child .ico { background: var(--accent); color: #fff; }
+.change h3 { font-size: 15px; margin: 16px 0 4px; }
 .change h3 span { font-weight: 400; margin-left: 8px; }
 .change ul { margin: 0; padding-left: 20px; }
-.login p.muted { margin-top: 0; }
+.login p.muted { margin-top: 0; clear: both; }
+
+@media (max-width: 860px) {
+  .summary { grid-template-columns: 1fr 1fr; }
+  .choices { grid-template-columns: 1fr; }
+  header.top { flex-wrap: wrap; gap: 8px 20px; }
+  .band { grid-template-columns: 1fr; gap: 2px; }
+}
+@media print { header.top nav, .actions, td.acts { display: none; } body { background: #fff; } }
 
 /* ---------- report ---------- */
-.toolbar { display: flex; align-items: center; gap: 12px; margin: 0 auto 18px; max-width: 8.5in; }
+.toolbar { display: flex; align-items: center; gap: 12px; margin: 0 auto 18px; max-width: 8.5in; background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px 12px 20px; position: sticky; top: 72px; z-index: 5; }
 .toolbar > div { flex: 1; }
 body.report main { max-width: none; }
 .sheet {
   --rule: #c9d2dc; --soft: #f1f5f9;
   max-width: 8.5in; margin: 0 auto; padding: .6in .65in; background: #fff; color: #17202b;
-  border: 1px solid var(--line); box-shadow: 0 2px 14px rgba(20, 40, 60, .14);
+  border: 0; border-radius: 4px; box-shadow: 0 2px 4px rgba(15, 27, 45, .06), 0 12px 40px rgba(15, 27, 45, .12);
   font-size: 10.5pt; line-height: 1.4;
 }
 .sheet .muted { color: #5d6b7a; }
@@ -114,6 +200,7 @@ body.report main { max-width: none; }
 .rclient { margin: 10px 0 0; font-size: 13pt; font-weight: 600; }
 .rclient span { font-weight: 400; font-size: 10pt; color: #5d6b7a; margin-left: 8px; }
 .rmeta { margin: 0; display: grid; grid-template-columns: auto auto; gap: 5px 20px; }
+.sheet .eyebrow { font-weight: 700; }
 .sheet dt { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .07em; color: #5d6b7a; }
 .sheet dd { margin: 0; }
 .rmeta dd { font-size: 9.5pt; font-weight: 600; }
@@ -136,8 +223,10 @@ body.report main { max-width: none; }
 .sheet td { padding: 4px 8px; border-bottom: 1px solid var(--rule); }
 .sheet th:first-child, .sheet td:first-child { padding-left: 0; }
 .sheet th:last-child, .sheet td:last-child { padding-right: 0; }
-.sheet tr.total td { border-top: 1.5px solid #17202b; }
-.sheet tr.key td { background: var(--soft); border-top: 1.5px solid var(--brand); border-bottom: 1.5px solid var(--brand); font-size: 11pt; padding: 6px 8px; }
+.sheet tr.total td { border-top: 1.5px solid #17202b; font-weight: 600; }
+.sheet tbody tr:last-child td { border-bottom: 1px solid var(--rule); }
+.sheet tr.total:last-child td { border-bottom: 0; }
+.sheet tbody tr.key td { background: var(--soft); color: inherit; border-radius: 0; border-top: 1.5px solid var(--brand); border-bottom: 1.5px solid var(--brand); font-size: 11pt; font-weight: 600; padding: 6px 8px; }
 .sheet table.steps td:first-child { font-weight: 600; width: 27%; }
 .sheet table.steps td:nth-child(2) { color: #3b4856; }
 .rfacts { margin: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 20px; }
@@ -177,7 +266,7 @@ body.report main { max-width: none; }
 <script>
 'use strict';
 (() => {
-const BUILD = {"version":"2.0.0","date":"2026-12-22","changes":[{"version":"2.0.0","date":"2026-12-22","items":["The tool is now a single HTML file that runs in the browser. There is no server and no database.","No login. The tool asks who is using it the first time it is opened; that name is recorded on clients and reports.","Each client is kept in their own file (JSON). There is no client list: you start a new client or open a client's file.","Changes are saved as you go. In Chrome and Edge every change is written straight to the client's file; in any browser a safety copy is kept and recovered if the window closes before the file is saved.","New printable report of the whole calculation, which can be saved as a PDF.","The tool shows its version number and this change log, and writes the version into client files and reports.","Help link in the top bar for emailing support.","Schedule data: payment standards are HUD FY27 Small Area FMRs at 100%, 635 Massachusetts zip codes, effective 10-01-2026 (unchanged from version 0.1.0).","Schedule data: utility allowances are now loaded from the utility allowance breakdown workbook: all seven unit types, sizes 0 to 5 (0 to 4 for Mobile Home), SRO using the 0-bedroom figure, effective 10-01-2026.","Trash, and Heat Pump as a fuel for heating and water heating, can now be chosen as tenant-paid utilities."]}]};
+const BUILD = {"version":"2.1.0","date":"2026-12-22","changes":[{"version":"2.1.0","date":"2026-12-22","items":["New look: a lighter top bar, card-style sections, clearer buttons and forms, and a redesigned start screen.","The client page now opens with a summary of the result: tenant rent to owner, HAP to owner, total family share and adjusted income.","The top bar shows the save status as a coloured badge: green when everything is in the file, amber when the client still needs saving to a file.","No change to the calculation, the schedule data, the client file format or the printed report."]},{"version":"2.0.0","date":"2026-12-22","items":["The tool is now a single HTML file that runs in the browser. There is no server and no database.","No login. The tool asks who is using it the first time it is opened; that name is recorded on clients and reports.","Each client is kept in their own file (JSON). There is no client list: you start a new client or open a client's file.","Changes are saved as you go. In Chrome and Edge every change is written straight to the client's file; in any browser a safety copy is kept and recovered if the window closes before the file is saved.","New printable report of the whole calculation, which can be saved as a PDF.","The tool shows its version number and this change log, and writes the version into client files and reports.","Help link in the top bar for emailing support.","Schedule data: payment standards are HUD FY27 Small Area FMRs at 100%, 635 Massachusetts zip codes, effective 10-01-2026 (unchanged from version 0.1.0).","Schedule data: utility allowances are now loaded from the utility allowance breakdown workbook: all seven unit types, sizes 0 to 5 (0 to 4 for Mobile Home), SRO using the 0-bedroom figure, effective 10-01-2026.","Trash, and Heat Pump as a fuel for heating and water heating, can now be chosen as tenant-paid utilities."]}]};
 const SCHEDULE_DATA = {"paymentStandards":[{"effective":"2026-10-01","sizes":[-1,0,1,2,3,4],"zips":{"01001":[1360,1360,1520,1930,2400,2540],"01002":[1710,1710,1920,2450,3210,3330],"01003":[2120,2120,2390,3050,3990,4150],"01004":[1460,1460,1640,2100,2750,2860],"01005":[1430,1430,1440,1860,2340,2760],"01007":[1460,1460,1640,2090,2740,2840],"01008":[1130,1130,1250,1570,1990,2590],"01009":[1310,1310,1480,1870,2330,2460],"01010":[1100,1100,1250,1570,1920,2320],"01011":[1250,1250,1430,1810,2260,2440],"01012":[1250,1250,1430,1810,2260,2440],"01013":[1160,1160,1300,1650,2050,2170],"01014":[1260,1260,1410,1790,2230,2360],"01020":[1260,1260,1420,1800,2240,2370],"01021":[1260,1260,1410,1790,2230,2360],"01022":[1810,1810,2040,2580,3210,3400],"01026":[1250,1250,1430,1810,2260,2590],"01027":[1360,1360,1530,1950,2550,2650],"01028":[1440,1440,1620,2050,2550,2700],"01029":[1250,1250,1390,1760,2230,2590],"01030":[1230,1230,1380,1750,2180,2300],"01031":[1330,1330,1430,1810,2380,2870],"01032":[1540,1540,1730,2210,2890,3010],"01033":[1440,1440,1620,2060,2660,2780],"01034":[1900,1900,2130,2700,3360,3550],"01035":[1710,1710,1920,2450,3210,3330],"01036":[1230,1230,1390,1750,2160,2310],"01037":[1280,1280,1330,1710,2320,2670],"01038":[1640,1640,1840,2360,3050,3190],"01039":[1780,1780,1990,2550,3290,3450],"01040":[1260,1260,1420,1800,2240,2370],"01041":[1260,1260,1410,1790,2230,2360],"01050":[1330,1330,1500,1920,2500,2600],"01053":[1760,1760,2010,2550,3190,3440],"01054":[1490,1490,1640,2140,2550,2810],"01056":[1260,1260,1420,1800,2240,2370],"01057":[1100,1100,1250,1570,1920,2070],"01059":[1460,1460,1640,2100,2750,2860],"01060":[1640,1640,1840,2350,3080,3200],"01061":[1460,1460,1640,2100,2750,2860],"01062":[1360,1360,1530,1950,2550,2650],"01063":[1640,1640,1840,2350,3080,3200],"01066":[1620,1620,1800,2320,2930,3120],"01068":[1430,1430,1440,1860,2300,2550],"01069":[1250,1250,1430,1810,2260,2440],"01070":[1250,1250,1430,1810,2260,2590],"01071":[1100,1100,1250,1570,1920,2070],"01072":[1780,1780,1950,2550,3040,3350],"01073":[1280,1280,1440,1830,2340,2460],"01074":[1430,1430,1440,1860,2300,2550],"01075":[1320,1320,1490,1900,2490,2590],"01077":[1310,1310,1480,1870,2330,2460],"01079":[1110,1110,1250,1580,1970,2080],"01080":[1190,1190,1330,1690,2100,2230],"01081":[1380,1380,1550,1960,2440,2580],"01082":[1430,1430,1440,1860,2300,2550],"01083":[1370,1370,1370,1770,2450,2960],"01084":[1250,1250,1430,1810,2260,2440],"01085":[1250,1250,1430,1810,2260,2440],"01086":[1260,1260,1410,1790,2230,2360],"01088":[1660,1660,1860,2370,3080,3220],"01089":[1150,1150,1300,1640,2040,2160],"01090":[1260,1260,1410,1790,2230,2360],"01092":[1020,1020,1130,1440,1920,2320],"01093":[1540,1540,1700,2210,2700,2930],"01094":[1470,1470,1480,1910,2640,3190],"01095":[1260,1260,1410,1790,2230,2360],"01096":[1500,1500,1680,2150,2810,2930],"01097":[1100,1100,1250,1570,1920,2070],"01098":[1250,1250,1430,1810,2260,2440],"01101":[1260,1260,1410,1790,2230,2360],"01103":[1500,1500,1690,2140,2660,2820],"01104":[1380,1380,1550,1960,2440,2580],"01105":[1120,1120,1260,1590,1980,2090],"01106":[1900,1900,2130,2700,3360,3550],"01107":[1310,1310,1480,1870,2330,2460],"01108":[1310,1310,1470,1860,2320,2450],"01109":[1330,1330,1500,1900,2370,2500],"01111":[1260,1260,1410,1790,2230,2360],"01115":[1260,1260,1410,1790,2230,2360],"01116":[1260,1260,1410,1790,2230,2360],"01118":[1490,1490,1670,2120,2640,2790],"01119":[1340,1340,1510,1910,2380,2510],"01128":[1430,1430,1610,2040,2540,2690],"01129":[1410,1410,1590,2010,2500,2650],"01138":[1260,1260,1410,1790,2230,2360],"01139":[1260,1260,1410,1790,2230,2360],"01144":[1260,1260,1410,1790,2230,2360],"01151":[1360,1360,1530,1940,2410,2550],"01152":[1260,1260,1410,1790,2230,2360],"01201":[1350,1350,1360,1750,2310,2930],"01202":[1340,1340,1350,1740,2280,2910],"01220":[1170,1170,1170,1510,1980,2520],"01222":[1240,1240,1310,1680,2280,2740],"01223":[1570,1570,1590,2080,2840,3480],"01224":[1320,1320,1330,1730,2320,2890],"01225":[1230,1230,1230,1600,2130,2670],"01226":[1130,1130,1150,1470,1900,2320],"01227":[1340,1340,1350,1740,2280,2910],"01229":[1340,1340,1350,1740,2280,2910],"01230":[1420,1420,1440,1880,2570,3140],"01235":[1250,1250,1430,1810,2260,2590],"01236":[1560,1560,1580,2070,2820,3450],"01237":[1320,1320,1330,1730,2320,2890],"01238":[1610,1610,1620,2090,2750,3490],"01240":[1270,1270,1280,1650,2170,2760],"01242":[1460,1460,1470,1890,2490,3160],"01243":[1330,1330,1430,1810,2380,2820],"01244":[1410,1410,1430,1860,2540,3110],"01245":[1260,1260,1280,1670,2280,2790],"01247":[1230,1230,1280,1680,2230,2720],"01252":[1260,1260,1280,1670,2280,2790],"01253":[1260,1260,1280,1670,2280,2790],"01254":[1480,1480,1510,1900,2490,3010],"01255":[1520,1520,1690,2130,2750,3070],"01256":[1180,1180,1240,1600,2050,2590],"01257":[1290,1290,1310,1710,2340,2860],"01258":[1300,1300,1340,1710,2270,2680],"01259":[1270,1270,1360,1730,2340,2800],"01260":[1530,1530,1550,2000,2680,3340],"01262":[1470,1470,1490,1930,2600,3230],"01264":[1580,1580,1590,2060,2730,3440],"01266":[1770,1770,1800,2350,3210,3930],"01267":[1650,1650,1670,2190,2990,3660],"01270":[1250,1250,1430,1810,2260,2590],"01301":[1280,1280,1410,1840,2190,2420],"01302":[1310,1310,1440,1880,2240,2470],"01330":[1250,1250,1430,1810,2260,2440],"01331":[1300,1300,1300,1680,2330,2810],"01337":[1390,1390,1520,1990,2370,2620],"01338":[1160,1160,1280,1680,2020,2230],"01339":[1160,1160,1280,1680,2020,2230],"01340":[1160,1160,1280,1680,2020,2230],"01341":[1840,1840,2020,2640,3150,3470],"01342":[1700,1700,1870,2440,2910,3210],"01343":[1160,1160,1280,1680,2020,2590],"01344":[1160,1160,1280,1680,2020,2230],"01346":[1160,1160,1280,1680,2020,2230],"01347":[1350,1350,1480,1940,2310,2540],"01349":[1290,1290,1410,1850,2200,2430],"01350":[1170,1170,1280,1680,2050,2390],"01351":[1410,1410,1540,2020,2410,2650],"01354":[1350,1350,1480,1940,2310,2550],"01355":[1170,1170,1280,1680,2020,2230],"01360":[1380,1380,1510,1980,2360,2600],"01364":[1160,1160,1280,1680,2020,2320],"01366":[1550,1550,1560,2010,2780,3360],"01367":[1160,1160,1280,1680,2020,2590],"01368":[1530,1530,1540,1980,2740,3310],"01370":[1160,1160,1280,1680,2020,2230],"01373":[1360,1360,1490,1950,2320,2560],"01375":[1690,1690,1850,2420,2880,3180],"01376":[1250,1250,1380,1800,2140,2370],"01378":[1360,1360,1490,1950,2320,2560],"01379":[1580,1580,1740,2270,2700,2980],"01380":[1410,1410,1550,2020,2410,2660],"01420":[1250,1250,1480,1790,2280,2660],"01430":[1630,1630,1900,2360,3040,3560],"01431":[2130,2130,2230,2650,3180,3510],"01432":[2130,2130,2230,2650,3180,3510],"01434":[2130,2130,2230,2650,3180,3510],"01436":[1280,1280,1520,1840,2340,2740],"01438":[1370,1370,1640,1980,2510,2940],"01440":[1180,1180,1400,1690,2150,2520],"01441":[1500,1500,1790,2160,2750,3210],"01450":[2130,2130,2230,2650,3180,3510],"01451":[2130,2130,2230,2650,3180,3510],"01452":[1430,1430,1440,1860,2300,2740],"01453":[1430,1430,1670,2020,2570,3010],"01460":[2280,2280,2350,2810,3350,3690],"01462":[2130,2130,2350,2840,3620,4230],"01463":[2130,2130,2230,2650,3180,3510],"01464":[2130,2130,2230,2650,3180,3510],"01467":[1480,1480,1620,2120,2910,3170],"01468":[1410,1410,1680,2030,2580,3020],"01469":[2130,2130,2230,2650,3180,3510],"01472":[2080,2080,2290,2980,3600,3920],"01473":[1850,1850,2190,2650,3370,3940],"01474":[2760,2760,2850,3400,4050,4470],"01475":[1320,1320,1570,1900,2420,2830],"01501":[1430,1430,1440,1860,2300,2550],"01503":[2130,2130,2230,2840,3890,4250],"01504":[2130,2130,2230,2650,3180,3510],"01505":[1970,1970,1980,2550,3190,3640],"01506":[1430,1430,1440,1860,2300,2550],"01507":[1430,1430,1440,1860,2300,2550],"01508":[1530,1530,1540,1980,2480,2830],"01509":[1530,1530,1540,1980,2480,2830],"01510":[1480,1480,1490,1950,2720,3050],"01515":[1430,1430,1440,1860,2300,2550],"01516":[1640,1640,1650,2120,2660,3030],"01518":[1430,1430,1440,1860,2300,2550],"01519":[2170,2170,2180,2810,3520,4010],"01520":[1880,1880,1890,2430,3040,3470],"01521":[1470,1470,1660,2100,2610,2760],"01522":[1600,1600,1610,2070,2590,2950],"01523":[2220,2220,2440,3190,4370,4770],"01524":[1430,1430,1440,1860,2300,2550],"01525":[1530,1530,1540,1980,2480,2830],"01526":[1530,1530,1540,1980,2480,2830],"01527":[1610,1610,1620,2090,2620,2980],"01529":[1420,1420,1560,2040,2800,3050],"01531":[1550,1550,1560,2010,2780,3360],"01532":[2190,2190,2210,2840,3560,4050],"01534":[1430,1430,1490,1950,2720,3050],"01535":[1430,1430,1440,1860,2300,2550],"01536":[1510,1510,1510,1950,2440,2780],"01537":[1430,1430,1440,1860,2300,2550],"01538":[1530,1530,1540,1980,2480,2830],"01540":[1430,1430,1440,1860,2300,2550],"01541":[1610,1610,1620,2090,2620,2980],"01542":[1570,1570,1580,2040,2560,2910],"01543":[1430,1430,1440,1860,2300,2550],"01545":[2150,2150,2160,2780,3480,3970],"01546":[1530,1530,1540,1980,2480,2830],"01550":[1430,1430,1440,1860,2300,2550],"01560":[1430,1430,1440,1860,2320,2640],"01561":[2220,2220,2440,3190,4370,4770],"01562":[1430,1430,1440,1860,2300,2550],"01564":[1630,1630,1640,2110,2640,3010],"01566":[1820,1820,1830,2360,2960,3370],"01568":[1960,1960,2030,2590,3300,3690],"01569":[1660,1660,1670,2150,2720,3070],"01570":[1430,1430,1440,1860,2300,2550],"01571":[1430,1430,1440,1860,2300,2550],"01581":[2170,2170,2180,2810,3520,4010],"01583":[1430,1430,1440,1860,2320,2640],"01585":[1430,1430,1440,1860,2300,2550],"01586":[1530,1530,1540,1980,2480,2830],"01588":[1430,1430,1440,1860,2300,2550],"01590":[1580,1580,1590,2050,2570,2930],"01602":[1740,1740,1750,2250,2820,3210],"01603":[1520,1520,1530,1970,2470,2810],"01604":[1730,1730,1740,2240,2810,3200],"01605":[1650,1650,1660,2140,2680,3050],"01606":[1690,1690,1700,2190,2740,3130],"01607":[1610,1610,1620,2080,2610,2970],"01608":[1630,1630,1640,2110,2640,3010],"01609":[1440,1440,1450,1870,2340,2670],"01610":[1560,1560,1570,2020,2530,2880],"01611":[1430,1430,1440,1860,2300,2550],"01612":[1430,1430,1440,1860,2300,2550],"01613":[1530,1530,1540,1980,2480,2830],"01653":[1530,1530,1540,1980,2480,2830],"01655":[1530,1530,1540,1980,2480,2830],"01701":[2290,2290,2360,2820,3360,3710],"01702":[2280,2280,2350,2810,3350,3690],"01703":[2470,2470,2550,3050,3630,4010],"01704":[2470,2470,2550,3050,3630,4010],"01718":[2160,2160,2230,2660,3180,3510],"01719":[2130,2130,2230,2650,3180,3510],"01720":[2160,2160,2230,2660,3180,3510],"01721":[2710,2710,2800,3340,3980,4390],"01730":[2790,2790,2880,3440,4100,4520],"01731":[3660,3660,3770,4510,5370,5930],"01740":[1970,1970,2100,2660,3480,3820],"01741":[2310,2310,2460,3070,3680,4040],"01742":[2850,2850,2950,3520,4190,4630],"01745":[2390,2390,2580,3310,4400,4800],"01746":[2130,2130,2230,2650,3180,3510],"01747":[1800,1800,1980,2590,3550,3870],"01748":[2670,2670,2750,3290,3920,4320],"01749":[2130,2130,2230,2650,3180,3510],"01752":[2150,2150,2230,2650,3180,3510],"01754":[2130,2130,2230,2650,3180,3510],"01756":[2130,2130,2230,2920,4000,4370],"01757":[1800,1800,1980,2590,3550,3870],"01760":[2430,2430,2500,2990,3560,3930],"01770":[2520,2520,2600,3110,3710,4090],"01772":[2370,2370,2600,3400,4660,5080],"01773":[2480,2480,2560,3060,3650,4020],"01775":[2130,2130,2230,2650,3180,3510],"01776":[2600,2600,2680,3200,3810,4210],"01778":[2300,2300,2370,2830,3370,3720],"01784":[2470,2470,2550,3050,3630,4010],"01801":[2660,2660,2750,3280,3910,4310],"01803":[2900,2900,3000,3580,4270,4710],"01810":[2170,2170,2350,3070,3660,4030],"01821":[2130,2130,2340,3050,3680,4010],"01822":[2080,2080,2290,2980,3600,3920],"01824":[2130,2130,2250,2930,3540,3850],"01826":[1660,1660,1840,2390,2890,3140],"01827":[1640,1640,1840,2360,2910,3170],"01830":[1640,1640,1770,2320,2760,3050],"01831":[1750,1750,1890,2470,2940,3250],"01832":[1630,1630,1760,2300,2740,3020],"01833":[2130,2130,2300,3010,3590,3960],"01834":[1470,1470,1590,2080,2480,2730],"01835":[1710,1710,1840,2410,2870,3170],"01840":[1500,1500,1620,2120,2530,2790],"01841":[1540,1540,1660,2170,2590,2850],"01842":[1750,1750,1890,2470,2940,3250],"01843":[1760,1760,1900,2490,2970,3270],"01844":[1740,1740,1870,2450,2920,3220],"01845":[2130,2130,2300,3010,3590,3960],"01850":[1560,1560,1720,2240,2710,2940],"01851":[1700,1700,1870,2440,2950,3210],"01852":[1590,1590,1750,2280,2750,3000],"01853":[2080,2080,2290,2980,3600,3920],"01854":[1590,1590,1760,2290,2770,3010],"01860":[1840,1840,1950,2310,2780,3060],"01862":[1800,1800,1980,2580,3120,3390],"01863":[1630,1630,1800,2340,2830,3080],"01864":[2560,2560,2640,3160,3770,4150],"01865":[2080,2080,2290,2980,3600,3920],"01866":[2080,2080,2290,2980,3600,3920],"01867":[2260,2260,2340,2790,3320,3670],"01876":[2190,2190,2420,3150,3800,4140],"01879":[1830,1830,2020,2630,3180,3460],"01880":[2150,2150,2230,2650,3180,3510],"01885":[1750,1750,1890,2470,2940,3250],"01886":[2360,2360,2600,3390,4090,4460],"01887":[2810,2810,2900,3460,4120,4550],"01888":[2470,2470,2550,3050,3630,4010],"01889":[2470,2470,2550,3050,3630,4010],"01890":[2570,2570,2650,3170,3780,4170],"01901":[2130,2130,2230,2650,3180,3510],"01902":[2130,2130,2230,2650,3180,3510],"01903":[2130,2130,2230,2650,3180,3510],"01904":[2130,2130,2230,2650,3180,3510],"01905":[2130,2130,2230,2650,3180,3510],"01906":[2440,2440,2520,3010,3590,3960],"01907":[2500,2500,2580,3080,3670,4050],"01908":[2130,2130,2230,2650,3180,3510],"01913":[2130,2130,2230,2650,3180,3510],"01915":[2270,2270,2340,2800,3340,3680],"01921":[2130,2130,2230,2650,3180,3510],"01922":[2130,2130,2230,2650,3180,3510],"01923":[2220,2220,2290,2740,3260,3600],"01929":[2130,2130,2230,2650,3180,3510],"01930":[2130,2130,2230,2650,3180,3510],"01931":[2130,2130,2230,2650,3180,3510],"01936":[2130,2130,2230,2650,3180,3510],"01937":[2220,2220,2290,2740,3260,3600],"01938":[2130,2130,2230,2650,3180,3510],"01940":[2770,2770,2860,3420,4070,4490],"01944":[2160,2160,2230,2660,3180,3510],"01945":[2130,2130,2230,2650,3180,3510],"01949":[2130,2130,2230,2650,3180,3510],"01950":[2130,2130,2230,2650,3180,3510],"01951":[2220,2220,2290,2740,3260,3600],"01952":[2150,2150,2230,2650,3180,3510],"01960":[2130,2130,2230,2650,3180,3510],"01961":[2130,2130,2230,2650,3180,3510],"01965":[2250,2250,2320,2770,3310,3650],"01966":[2130,2130,2230,2650,3180,3510],"01969":[2130,2130,2230,2650,3180,3510],"01970":[2130,2130,2230,2650,3180,3510],"01971":[2130,2130,2230,2650,3180,3510],"01982":[2130,2130,2230,2650,3180,3510],"01983":[2130,2130,2230,2650,3180,3510],"01984":[2130,2130,2230,2650,3180,3510],"01985":[1940,1940,2110,2770,3320,3660],"02018":[2130,2130,2230,2650,3180,3510],"02019":[2130,2130,2230,2650,3180,3510],"02020":[2130,2130,2230,2650,3180,3510],"02021":[2600,2600,2680,3200,3810,4210],"02025":[3080,3080,3180,3800,4530,4990],"02026":[2350,2350,2430,2900,3460,3810],"02027":[2400,2400,2480,2960,3530,3890],"02030":[2660,2660,2790,3320,3970,4390],"02032":[2540,2540,2620,3130,3730,4110],"02035":[2130,2130,2230,2650,3180,3510],"02038":[2130,2130,2230,2650,3180,3510],"02041":[2130,2130,2230,2650,3180,3510],"02043":[2250,2250,2320,2770,3300,3640],"02045":[2190,2190,2260,2700,3220,3550],"02047":[2130,2130,2230,2650,3180,3510],"02048":[2130,2130,2230,2650,3180,3510],"02050":[2130,2130,2230,2650,3180,3510],"02051":[2130,2130,2230,2650,3180,3510],"02052":[2130,2130,2230,2650,3180,3510],"02053":[2130,2130,2230,2650,3180,3510],"02054":[2130,2130,2230,2650,3180,3510],"02056":[2130,2130,2230,2650,3180,3510],"02059":[2130,2130,2230,2650,3180,3510],"02060":[2130,2130,2230,2650,3180,3510],"02061":[2380,2380,2460,2940,3500,3860],"02062":[2420,2420,2490,2980,3550,3920],"02065":[2130,2130,2230,2650,3180,3510],"02066":[2130,2130,2230,2650,3180,3510],"02067":[2780,2780,2870,3430,4090,4510],"02070":[2400,2400,2480,2960,3530,3890],"02071":[2220,2220,2290,2730,3260,3590],"02072":[2300,2300,2370,2830,3370,3720],"02081":[2280,2280,2350,2810,3350,3690],"02090":[2730,2730,2820,3370,4020,4430],"02093":[2130,2130,2230,2650,3180,3510],"02108":[2980,2980,3070,3670,4370,4820],"02109":[3270,3270,3370,4030,4800,5290],"02110":[3660,3660,3770,4510,5370,5930],"02111":[2940,2940,3030,3620,4310,4760],"02112":[2520,2520,2600,3110,3710,4090],"02113":[3100,3100,3200,3820,4550,5020],"02114":[3550,3550,3670,4380,5220,5760],"02115":[2920,2920,3010,3600,4290,4730],"02116":[3350,3350,3460,4130,4920,5430],"02117":[2520,2520,2600,3110,3710,4090],"02118":[2470,2470,2540,3040,3620,4000],"02119":[2130,2130,2230,2650,3180,3510],"02120":[2330,2330,2400,2870,3420,3770],"02121":[2130,2130,2230,2650,3180,3510],"02122":[2380,2380,2460,2940,3500,3860],"02123":[2520,2520,2600,3110,3710,4090],"02124":[2130,2130,2230,2650,3180,3510],"02125":[2130,2130,2230,2650,3180,3510],"02126":[2130,2130,2230,2650,3180,3510],"02127":[3370,3370,3480,4160,4960,5470],"02128":[2350,2350,2430,2900,3460,3810],"02129":[2900,2900,3050,3620,4340,4790],"02130":[2900,2900,2990,3570,4250,4690],"02131":[2400,2400,2480,2960,3530,3890],"02132":[2380,2380,2460,2940,3500,3860],"02133":[3150,3150,3240,3880,4620,5090],"02134":[2760,2760,2850,3400,4050,4470],"02135":[2680,2680,2770,3310,3940,4350],"02136":[2160,2160,2230,2660,3180,3510],"02137":[2520,2520,2600,3110,3710,4090],"02138":[3500,3500,3610,4310,5140,5660],"02139":[3320,3320,3420,4090,4870,5380],"02140":[3080,3080,3180,3800,4530,4990],"02141":[3220,3220,3320,3970,4730,5220],"02142":[3320,3320,3420,4090,4870,5380],"02143":[2940,2940,3040,3630,4330,4770],"02144":[3040,3040,3140,3750,4470,4930],"02145":[2810,2810,2900,3470,4130,4560],"02148":[2570,2570,2650,3170,3780,4170],"02149":[2370,2370,2440,2920,3480,3840],"02150":[2270,2270,2340,2800,3340,3680],"02151":[2210,2210,2280,2720,3240,3570],"02152":[2230,2230,2300,2750,3280,3610],"02155":[2700,2700,2790,3330,3970,4380],"02163":[3100,3100,3250,3870,4630,5120],"02169":[2490,2490,2570,3070,3660,4030],"02170":[2130,2130,2230,2650,3180,3510],"02171":[2570,2570,2650,3170,3780,4170],"02176":[2290,2290,2360,2820,3360,3710],"02180":[2230,2230,2300,2750,3280,3610],"02184":[2320,2320,2390,2860,3410,3760],"02185":[2400,2400,2480,2960,3530,3890],"02186":[2130,2130,2230,2650,3180,3510],"02188":[2230,2230,2300,2750,3280,3610],"02189":[2130,2130,2230,2650,3180,3510],"02190":[2170,2170,2240,2680,3190,3520],"02191":[2130,2130,2230,2650,3180,3510],"02196":[2520,2520,2600,3110,3710,4090],"02199":[3660,3660,3770,4510,5370,5930],"02201":[2520,2520,2600,3110,3710,4090],"02203":[2520,2520,2600,3110,3710,4090],"02205":[2520,2520,2600,3110,3710,4090],"02210":[3420,3420,3530,4220,5030,5550],"02215":[3280,3280,3390,4050,4830,5320],"02217":[2520,2520,2600,3110,3710,4090],"02222":[2520,2520,2600,3110,3710,4090],"02238":[2470,2470,2550,3050,3630,4010],"02269":[2400,2400,2480,2960,3530,3890],"02301":[1690,1690,1850,2420,3030,3180],"02302":[2130,2130,2230,2650,3180,3510],"02303":[1700,1700,1870,2440,3050,3210],"02304":[1700,1700,1870,2440,3050,3210],"02305":[1700,1700,1870,2440,3050,3210],"02322":[2130,2130,2230,2650,3180,3510],"02324":[1900,1900,2090,2730,3420,3590],"02325":[1900,1900,2090,2730,3420,3590],"02327":[2130,2130,2230,2650,3180,3510],"02330":[2190,2190,2260,2700,3220,3550],"02331":[2130,2130,2230,2650,3180,3510],"02332":[2240,2240,2310,2760,3290,3630],"02333":[1690,1690,1860,2430,3040,3190],"02334":[1740,1740,1750,2300,2760,3320],"02337":[1700,1700,1870,2440,3050,3210],"02338":[2130,2130,2230,2650,3180,3510],"02339":[2130,2130,2230,2650,3180,3510],"02341":[2190,2190,2400,3140,3930,4130],"02343":[2130,2130,2230,2650,3180,3510],"02345":[2130,2130,2230,2650,3180,3510],"02346":[2130,2130,2230,2650,3180,3510],"02347":[1850,1850,2030,2660,3330,3500],"02350":[2190,2190,2400,3140,3930,4130],"02351":[1710,1710,1870,2450,3070,3220],"02356":[2130,2130,2240,2650,3180,3700],"02357":[1960,1960,2200,2620,3150,3650],"02358":[2130,2130,2230,2650,3180,3510],"02359":[2560,2560,2640,3160,3770,4150],"02360":[2130,2130,2230,2650,3180,3510],"02361":[2130,2130,2230,2650,3180,3510],"02362":[2130,2130,2230,2650,3180,3510],"02364":[2130,2130,2230,2650,3180,3510],"02366":[2130,2130,2230,2650,3180,3510],"02367":[2130,2130,2230,2650,3180,3510],"02368":[2380,2380,2450,2930,3490,3850],"02370":[2130,2130,2230,2650,3180,3510],"02375":[2280,2280,2550,2990,3560,4220],"02379":[1960,1960,2150,2810,3520,3690],"02381":[2130,2130,2230,2650,3180,3510],"02382":[1700,1700,1870,2440,3050,3210],"02420":[3130,3130,3230,3860,4600,5070],"02421":[3350,3350,3460,4130,4920,5430],"02445":[3130,3130,3230,3860,4600,5070],"02446":[3580,3580,3700,4420,5270,5810],"02447":[2400,2400,2480,2960,3530,3890],"02451":[2950,2950,3050,3640,4340,4780],"02452":[2590,2590,2670,3190,3800,4190],"02453":[2560,2560,2640,3160,3770,4150],"02454":[2470,2470,2550,3050,3630,4010],"02455":[2470,2470,2550,3050,3630,4010],"02457":[3250,3250,3360,4010,4780,5280],"02458":[2550,2550,2640,3150,3750,4140],"02459":[2680,2680,2760,3300,3930,4340],"02460":[2860,2860,2950,3530,4210,4640],"02461":[3520,3520,3630,4340,5170,5700],"02462":[2950,2950,3050,3640,4340,4780],"02464":[2730,2730,2820,3370,4020,4430],"02465":[2530,2530,2610,3120,3720,4100],"02466":[2550,2550,2640,3150,3750,4140],"02467":[3400,3400,3510,4190,4990,5510],"02468":[3110,3110,3210,3830,4560,5030],"02472":[2720,2720,2800,3350,3990,4400],"02474":[2610,2610,2700,3220,3840,4230],"02476":[2130,2130,2230,2650,3180,3510],"02478":[2760,2760,2850,3400,4050,4470],"02481":[3370,3370,3480,4160,4960,5470],"02482":[3250,3250,3360,4010,4780,5270],"02492":[2900,2900,2990,3570,4250,4690],"02493":[2440,2440,2520,3010,3590,3960],"02494":[2580,2580,2660,3180,3790,4180],"02532":[2130,2130,2230,2650,3180,3510],"02534":[1890,1890,1900,2490,3120,3720],"02535":[1800,1800,1980,2590,3590,4010],"02536":[2000,2000,2010,2630,3300,3930],"02537":[2010,2010,2020,2650,3270,3900],"02538":[2130,2130,2230,2650,3180,3510],"02539":[1640,1640,1800,2360,3270,3650],"02540":[1660,1660,1670,2180,2730,3260],"02541":[1890,1890,1900,2490,3120,3720],"02542":[1960,1960,1980,2590,3190,3790],"02543":[1660,1660,1670,2180,2690,3090],"02553":[1720,1720,1740,2270,2840,3380],"02554":[2510,2510,2750,3600,4290,5420],"02556":[1870,1870,1880,2460,3080,3670],"02557":[1640,1640,1800,2360,3270,3650],"02558":[2130,2130,2230,2650,3180,3510],"02559":[1890,1890,1900,2490,3120,3720],"02561":[1790,1790,1810,2360,2960,3520],"02562":[1900,1900,1910,2500,3140,3740],"02563":[1940,1940,1960,2560,3210,3830],"02564":[2510,2510,2750,3600,4290,5420],"02568":[1920,1920,2110,2760,3830,4270],"02571":[2130,2130,2230,2650,3180,3510],"02574":[1890,1890,1900,2490,3120,3720],"02575":[1980,1980,2180,2850,3950,4410],"02576":[2130,2130,2230,2650,3180,3510],"02584":[2510,2510,2750,3600,4290,5420],"02601":[1910,1910,1930,2520,3160,3770],"02630":[2700,2700,2720,3560,4470,5320],"02631":[1820,1820,1830,2390,3000,3570],"02632":[2510,2510,2530,3310,4150,4950],"02633":[1730,1730,1740,2280,2860,3410],"02634":[1890,1890,1900,2490,3120,3720],"02635":[2220,2220,2230,2920,3660,4370],"02637":[2360,2360,2380,3110,3910,4650],"02638":[1670,1670,1680,2200,2760,3290],"02639":[1690,1690,1700,2220,2780,3320],"02641":[1790,1790,1800,2360,2960,3520],"02642":[1880,1880,1900,2480,3110,3710],"02643":[1730,1730,1740,2270,2850,3400],"02644":[2040,2040,2060,2690,3370,4020],"02645":[2230,2230,2240,2930,3680,4380],"02646":[2210,2210,2220,2910,3650,4350],"02647":[1810,1810,1820,2390,2990,3570],"02648":[2220,2220,2230,2920,3660,4370],"02649":[1970,1970,1990,2600,3260,3890],"02650":[1730,1730,1740,2280,2860,3410],"02651":[1890,1890,1900,2490,3120,3720],"02652":[1660,1660,1670,2180,2690,3090],"02653":[1720,1720,1730,2260,2830,3380],"02655":[1970,1970,1980,2590,3250,3870],"02657":[1660,1660,1670,2180,2690,3090],"02659":[1660,1660,1670,2180,2690,3090],"02660":[1780,1780,1800,2350,2950,3510],"02661":[1890,1890,1900,2490,3120,3720],"02662":[1890,1890,1900,2490,3120,3720],"02663":[1660,1660,1670,2180,2690,3090],"02664":[1960,1960,1970,2580,3240,3860],"02666":[1660,1660,1670,2180,2690,3090],"02667":[1660,1660,1670,2180,2690,3090],"02668":[2430,2430,2450,3200,4020,4790],"02669":[1890,1890,1900,2490,3120,3720],"02670":[1700,1700,1710,2240,2810,3350],"02671":[2080,2080,2090,2740,3440,4100],"02672":[2140,2140,2160,2820,3540,4220],"02673":[1730,1730,1740,2280,2860,3410],"02675":[1930,1930,1940,2540,3190,3800],"02702":[1780,1780,1790,2290,2730,3470],"02703":[1620,1620,1720,2140,2620,2980],"02712":[1290,1290,1430,1880,2310,2480],"02713":[1470,1470,1470,1930,2690,2850],"02715":[1290,1290,1430,1880,2310,2480],"02717":[1980,1980,2020,2570,3080,3810],"02718":[1750,1750,1920,2510,2990,3320],"02719":[1240,1240,1240,1590,1890,2410],"02720":[1360,1360,1450,1800,2210,2510],"02721":[1190,1190,1270,1560,1880,2240],"02722":[1360,1360,1450,1800,2210,2510],"02723":[1260,1260,1330,1660,2030,2310],"02724":[1280,1280,1360,1690,2070,2350],"02725":[1350,1350,1440,1790,2200,2490],"02726":[1430,1430,1520,1890,2320,2630],"02738":[2130,2130,2230,2650,3180,3510],"02739":[1600,1600,1760,2300,2880,3020],"02740":[1230,1230,1240,1580,1880,2390],"02741":[1400,1400,1410,1800,2140,2720],"02742":[1400,1400,1410,1800,2140,2720],"02743":[1290,1290,1300,1660,1980,2510],"02744":[1280,1280,1290,1650,1970,2500],"02745":[1250,1250,1260,1610,1920,2440],"02746":[1290,1290,1300,1660,1980,2510],"02747":[1700,1700,1720,2190,2620,3290],"02748":[1620,1620,1640,2090,2490,3160],"02760":[2130,2130,2230,2650,3180,3510],"02761":[1360,1360,1450,1800,2210,2510],"02762":[2130,2130,2230,2650,3180,3510],"02763":[1510,1510,1600,2000,2450,2790],"02764":[1550,1550,1700,2230,2660,2930],"02766":[1960,1960,2150,2810,3350,3690],"02767":[1830,1830,2040,2430,2890,3390],"02768":[1740,1740,1750,2300,2760,3320],"02769":[1260,1260,1330,1660,2030,2310],"02770":[1470,1470,1590,2080,2610,2760],"02771":[1950,1950,2060,2570,3150,3580],"02777":[1430,1430,1520,1890,2320,2630],"02779":[1610,1610,1710,2220,2660,3070],"02780":[1740,1740,1750,2300,2760,3320],"02790":[1460,1460,1550,1930,2360,2690],"02791":[1460,1460,1550,1930,2360,2690]}}],"utilityAllowances":[["2026-10-01",21,-1,1,1,90],["2026-10-01",21,0,1,1,90],["2026-10-01",21,1,1,1,104],["2026-10-01",21,2,1,1,119],["2026-10-01",21,3,1,1,134],["2026-10-01",21,4,1,1,148],["2026-10-01",21,5,1,1,163],["2026-10-01",21,-1,1,3,111],["2026-10-01",21,0,1,3,111],["2026-10-01",21,1,1,3,131],["2026-10-01",21,2,1,3,151],["2026-10-01",21,3,1,3,172],["2026-10-01",21,4,1,3,193],["2026-10-01",21,5,1,3,214],["2026-10-01",21,-1,1,4,49],["2026-10-01",21,0,1,4,49],["2026-10-01",21,1,1,4,56],["2026-10-01",21,2,1,4,70],["2026-10-01",21,3,1,4,84],["2026-10-01",21,4,1,4,98],["2026-10-01",21,5,1,4,112],["2026-10-01",21,-1,1,5,29],["2026-10-01",21,0,1,5,29],["2026-10-01",21,1,1,5,34],["2026-10-01",21,2,1,5,40],["2026-10-01",21,3,1,5,45],["2026-10-01",21,4,1,5,50],["2026-10-01",21,5,1,5,55],["2026-10-01",21,-1,1,2,124],["2026-10-01",21,0,1,2,124],["2026-10-01",21,1,1,2,146],["2026-10-01",21,2,1,2,169],["2026-10-01",21,3,1,2,192],["2026-10-01",21,4,1,2,215],["2026-10-01",21,5,1,2,239],["2026-10-01",21,-1,2,1,7],["2026-10-01",21,0,2,1,7],["2026-10-01",21,1,2,1,8],["2026-10-01",21,2,2,1,11],["2026-10-01",21,3,2,1,15],["2026-10-01",21,4,2,1,18],["2026-10-01",21,5,2,1,21],["2026-10-01",21,-1,2,3,9],["2026-10-01",21,0,2,3,9],["2026-10-01",21,1,2,3,11],["2026-10-01",21,2,2,3,16],["2026-10-01",21,3,2,3,20],["2026-10-01",21,4,2,3,25],["2026-10-01",21,5,2,3,30],["2026-10-01",21,-1,2,4,6],["2026-10-01",21,0,2,4,6],["2026-10-01",21,1,2,4,7],["2026-10-01",21,2,2,4,10],["2026-10-01",21,3,2,4,13],["2026-10-01",21,4,2,4,16],["2026-10-01",21,5,2,4,19],["2026-10-01",21,-1,4,null,28],["2026-10-01",21,0,4,null,28],["2026-10-01",21,1,4,null,33],["2026-10-01",21,2,4,null,46],["2026-10-01",21,3,4,null,59],["2026-10-01",21,4,4,null,72],["2026-10-01",21,5,4,null,85],["2026-10-01",21,-1,12,null,4],["2026-10-01",21,0,12,null,4],["2026-10-01",21,1,12,null,5],["2026-10-01",21,2,12,null,9],["2026-10-01",21,3,12,null,12],["2026-10-01",21,4,12,null,16],["2026-10-01",21,5,12,null,19],["2026-10-01",21,-1,3,1,20],["2026-10-01",21,0,3,1,20],["2026-10-01",21,1,3,1,24],["2026-10-01",21,2,3,1,34],["2026-10-01",21,3,3,1,45],["2026-10-01",21,4,3,1,56],["2026-10-01",21,5,3,1,66],["2026-10-01",21,-1,3,3,29],["2026-10-01",21,0,3,3,29],["2026-10-01",21,1,3,3,34],["2026-10-01",21,2,3,3,49],["2026-10-01",21,3,3,3,64],["2026-10-01",21,4,3,3,78],["2026-10-01",21,5,3,3,93],["2026-10-01",21,-1,3,4,20],["2026-10-01",21,0,3,4,20],["2026-10-01",21,1,3,4,23],["2026-10-01",21,2,3,4,30],["2026-10-01",21,3,3,4,36],["2026-10-01",21,4,3,4,42],["2026-10-01",21,5,3,4,49],["2026-10-01",21,-1,3,5,20],["2026-10-01",21,0,3,5,20],["2026-10-01",21,1,3,5,23],["2026-10-01",21,2,3,5,30],["2026-10-01",21,3,3,5,36],["2026-10-01",21,4,3,5,42],["2026-10-01",21,5,3,5,49],["2026-10-01",21,-1,3,2,32],["2026-10-01",21,0,3,2,32],["2026-10-01",21,1,3,2,38],["2026-10-01",21,2,3,2,54],["2026-10-01",21,3,3,2,71],["2026-10-01",21,4,3,2,88],["2026-10-01",21,5,3,2,104],["2026-10-01",21,-1,5,null,18],["2026-10-01",21,0,5,null,18],["2026-10-01",21,1,5,null,19],["2026-10-01",21,2,5,null,28],["2026-10-01",21,3,5,null,42],["2026-10-01",21,4,5,null,56],["2026-10-01",21,5,5,null,70],["2026-10-01",21,-1,6,null,31],["2026-10-01",21,0,6,null,31],["2026-10-01",21,1,6,null,34],["2026-10-01",21,2,6,null,53],["2026-10-01",21,3,6,null,81],["2026-10-01",21,4,6,null,110],["2026-10-01",21,5,6,null,138],["2026-10-01",21,-1,7,null,45],["2026-10-01",21,0,7,null,45],["2026-10-01",21,1,7,null,45],["2026-10-01",21,2,7,null,45],["2026-10-01",21,3,7,null,45],["2026-10-01",21,4,7,null,45],["2026-10-01",21,5,7,null,45],["2026-10-01",21,-1,8,null,15],["2026-10-01",21,0,8,null,15],["2026-10-01",21,1,8,null,15],["2026-10-01",21,2,8,null,15],["2026-10-01",21,3,8,null,15],["2026-10-01",21,4,8,null,15],["2026-10-01",21,5,8,null,15],["2026-10-01",21,-1,10,null,15],["2026-10-01",21,0,10,null,15],["2026-10-01",21,1,10,null,15],["2026-10-01",21,2,10,null,15],["2026-10-01",21,3,10,null,15],["2026-10-01",21,4,10,null,15],["2026-10-01",21,5,10,null,15],["2026-10-01",9,-1,1,1,100],["2026-10-01",9,0,1,1,100],["2026-10-01",9,1,1,1,115],["2026-10-01",9,2,1,1,136],["2026-10-01",9,3,1,1,165],["2026-10-01",9,4,1,1,186],["2026-10-01",9,5,1,1,233],["2026-10-01",9,-1,1,4,111],["2026-10-01",9,0,1,4,111],["2026-10-01",9,1,1,4,137],["2026-10-01",9,2,1,4,166],["2026-10-01",9,3,1,4,205],["2026-10-01",9,4,1,4,254],["2026-10-01",9,5,1,4,296],["2026-10-01",9,-1,2,1,13],["2026-10-01",9,0,2,1,13],["2026-10-01",9,1,2,1,17],["2026-10-01",9,2,2,1,23],["2026-10-01",9,3,2,1,28],["2026-10-01",9,4,2,1,35],["2026-10-01",9,5,2,1,38],["2026-10-01",9,-1,2,4,25],["2026-10-01",9,0,2,4,25],["2026-10-01",9,1,2,4,32],["2026-10-01",9,2,2,4,43],["2026-10-01",9,3,2,4,53],["2026-10-01",9,4,2,4,66],["2026-10-01",9,5,2,4,71],["2026-10-01",9,-1,4,null,86],["2026-10-01",9,0,4,null,86],["2026-10-01",9,1,4,null,110],["2026-10-01",9,2,4,null,148],["2026-10-01",9,3,4,null,183],["2026-10-01",9,4,4,null,227],["2026-10-01",9,5,4,null,245],["2026-10-01",9,-1,12,null,17],["2026-10-01",9,0,12,null,17],["2026-10-01",9,1,12,null,22],["2026-10-01",9,2,12,null,30],["2026-10-01",9,3,12,null,37],["2026-10-01",9,4,12,null,44],["2026-10-01",9,5,12,null,50],["2026-10-01",9,-1,3,1,16],["2026-10-01",9,0,3,1,16],["2026-10-01",9,1,3,1,21],["2026-10-01",9,2,3,1,28],["2026-10-01",9,3,3,1,35],["2026-10-01",9,4,3,1,43],["2026-10-01",9,5,3,1,47],["2026-10-01",9,-1,3,4,30],["2026-10-01",9,0,3,4,30],["2026-10-01",9,1,3,4,39],["2026-10-01",9,2,3,4,52],["2026-10-01",9,3,3,4,64],["2026-10-01",9,4,3,4,80],["2026-10-01",9,5,3,4,86],["2026-10-01",9,-1,5,null,19],["2026-10-01",9,0,5,null,19],["2026-10-01",9,1,5,null,27],["2026-10-01",9,2,5,null,35],["2026-10-01",9,3,5,null,45],["2026-10-01",9,4,5,null,51],["2026-10-01",9,5,5,null,60],["2026-10-01",9,-1,6,null,49],["2026-10-01",9,0,6,null,49],["2026-10-01",9,1,6,null,71],["2026-10-01",9,2,6,null,93],["2026-10-01",9,3,6,null,120],["2026-10-01",9,4,6,null,137],["2026-10-01",9,5,6,null,158],["2026-10-01",9,-1,8,null,6],["2026-10-01",9,0,8,null,6],["2026-10-01",9,1,8,null,6],["2026-10-01",9,2,8,null,6],["2026-10-01",9,3,8,null,6],["2026-10-01",9,4,8,null,6],["2026-10-01",9,5,8,null,6],["2026-10-01",9,-1,10,null,5],["2026-10-01",9,0,10,null,5],["2026-10-01",9,1,10,null,5],["2026-10-01",9,2,10,null,6],["2026-10-01",9,3,10,null,6],["2026-10-01",9,4,10,null,6],["2026-10-01",9,5,10,null,7],["2026-10-01",30,-1,1,1,98],["2026-10-01",30,0,1,1,98],["2026-10-01",30,1,1,1,118],["2026-10-01",30,2,1,1,153],["2026-10-01",30,3,1,1,196],["2026-10-01",30,4,1,1,246],["2026-10-01",30,-1,1,3,111],["2026-10-01",30,0,1,3,111],["2026-10-01",30,1,1,3,134],["2026-10-01",30,2,1,3,173],["2026-10-01",30,3,1,3,222],["2026-10-01",30,4,1,3,277],["2026-10-01",30,-1,1,4,122],["2026-10-01",30,0,1,4,122],["2026-10-01",30,1,1,4,147],["2026-10-01",30,2,1,4,190],["2026-10-01",30,3,1,4,244],["2026-10-01",30,4,1,4,305],["2026-10-01",30,-1,1,2,120],["2026-10-01",30,0,1,2,120],["2026-10-01",30,1,1,2,145],["2026-10-01",30,2,1,2,187],["2026-10-01",30,3,1,2,240],["2026-10-01",30,4,1,2,300],["2026-10-01",30,-1,2,1,13],["2026-10-01",30,0,2,1,13],["2026-10-01",30,1,2,1,17],["2026-10-01",30,2,2,1,23],["2026-10-01",30,3,2,1,28],["2026-10-01",30,4,2,1,35],["2026-10-01",30,-1,2,3,15],["2026-10-01",30,0,2,3,15],["2026-10-01",30,1,2,3,19],["2026-10-01",30,2,2,3,26],["2026-10-01",30,3,2,3,32],["2026-10-01",30,4,2,3,40],["2026-10-01",30,-1,2,4,25],["2026-10-01",30,0,2,4,25],["2026-10-01",30,1,2,4,32],["2026-10-01",30,2,2,4,43],["2026-10-01",30,3,2,4,53],["2026-10-01",30,4,2,4,66],["2026-10-01",30,-1,4,null,86],["2026-10-01",30,0,4,null,86],["2026-10-01",30,1,4,null,110],["2026-10-01",30,2,4,null,148],["2026-10-01",30,3,4,null,183],["2026-10-01",30,4,4,null,227],["2026-10-01",30,-1,12,null,28],["2026-10-01",30,0,12,null,28],["2026-10-01",30,1,12,null,36],["2026-10-01",30,2,12,null,48],["2026-10-01",30,3,12,null,59],["2026-10-01",30,4,12,null,71],["2026-10-01",30,-1,3,1,16],["2026-10-01",30,0,3,1,16],["2026-10-01",30,1,3,1,21],["2026-10-01",30,2,3,1,28],["2026-10-01",30,3,3,1,35],["2026-10-01",30,4,3,1,43],["2026-10-01",30,-1,3,3,19],["2026-10-01",30,0,3,3,19],["2026-10-01",30,1,3,3,24],["2026-10-01",30,2,3,3,32],["2026-10-01",30,3,3,3,40],["2026-10-01",30,4,3,3,49],["2026-10-01",30,-1,3,4,30],["2026-10-01",30,0,3,4,30],["2026-10-01",30,1,3,4,39],["2026-10-01",30,2,3,4,52],["2026-10-01",30,3,3,4,64],["2026-10-01",30,4,3,4,80],["2026-10-01",30,-1,3,2,21],["2026-10-01",30,0,3,2,21],["2026-10-01",30,1,3,2,27],["2026-10-01",30,2,3,2,36],["2026-10-01",30,3,3,2,44],["2026-10-01",30,4,3,2,55],["2026-10-01",30,-1,5,null,19],["2026-10-01",30,0,5,null,19],["2026-10-01",30,1,5,null,27],["2026-10-01",30,2,5,null,35],["2026-10-01",30,3,5,null,45],["2026-10-01",30,4,5,null,51],["2026-10-01",30,-1,6,null,49],["2026-10-01",30,0,6,null,49],["2026-10-01",30,1,6,null,71],["2026-10-01",30,2,6,null,93],["2026-10-01",30,3,6,null,120],["2026-10-01",30,4,6,null,137],["2026-10-01",30,-1,8,null,6],["2026-10-01",30,0,8,null,6],["2026-10-01",30,1,8,null,6],["2026-10-01",30,2,8,null,6],["2026-10-01",30,3,8,null,6],["2026-10-01",30,4,8,null,6],["2026-10-01",30,-1,10,null,5],["2026-10-01",30,0,10,null,5],["2026-10-01",30,1,10,null,5],["2026-10-01",30,2,10,null,6],["2026-10-01",30,3,10,null,6],["2026-10-01",30,4,10,null,6],["2026-10-01",52,-1,1,1,106],["2026-10-01",52,0,1,1,106],["2026-10-01",52,1,1,1,139],["2026-10-01",52,2,1,1,185],["2026-10-01",52,3,1,1,228],["2026-10-01",52,4,1,1,275],["2026-10-01",52,5,1,1,315],["2026-10-01",52,-1,1,3,119],["2026-10-01",52,0,1,3,119],["2026-10-01",52,1,1,3,156],["2026-10-01",52,2,1,3,209],["2026-10-01",52,3,1,3,258],["2026-10-01",52,4,1,3,310],["2026-10-01",52,5,1,3,356],["2026-10-01",52,-1,1,4,131],["2026-10-01",52,0,1,4,131],["2026-10-01",52,1,1,4,172],["2026-10-01",52,2,1,4,230],["2026-10-01",52,3,1,4,284],["2026-10-01",52,4,1,4,342],["2026-10-01",52,5,1,4,392],["2026-10-01",52,-1,1,2,129],["2026-10-01",52,0,1,2,129],["2026-10-01",52,1,1,2,170],["2026-10-01",52,2,1,2,226],["2026-10-01",52,3,1,2,279],["2026-10-01",52,4,1,2,336],["2026-10-01",52,5,1,2,386],["2026-10-01",52,-1,2,1,13],["2026-10-01",52,0,2,1,13],["2026-10-01",52,1,2,1,17],["2026-10-01",52,2,2,1,23],["2026-10-01",52,3,2,1,28],["2026-10-01",52,4,2,1,35],["2026-10-01",52,5,2,1,38],["2026-10-01",52,-1,2,3,15],["2026-10-01",52,0,2,3,15],["2026-10-01",52,1,2,3,19],["2026-10-01",52,2,2,3,26],["2026-10-01",52,3,2,3,32],["2026-10-01",52,4,2,3,40],["2026-10-01",52,5,2,3,43],["2026-10-01",52,-1,2,4,25],["2026-10-01",52,0,2,4,25],["2026-10-01",52,1,2,4,32],["2026-10-01",52,2,2,4,43],["2026-10-01",52,3,2,4,53],["2026-10-01",52,4,2,4,66],["2026-10-01",52,5,2,4,71],["2026-10-01",52,-1,4,null,86],["2026-10-01",52,0,4,null,86],["2026-10-01",52,1,4,null,110],["2026-10-01",52,2,4,null,148],["2026-10-01",52,3,4,null,183],["2026-10-01",52,4,4,null,227],["2026-10-01",52,5,4,null,245],["2026-10-01",52,-1,12,null,17],["2026-10-01",52,0,12,null,17],["2026-10-01",52,1,12,null,22],["2026-10-01",52,2,12,null,30],["2026-10-01",52,3,12,null,37],["2026-10-01",52,4,12,null,44],["2026-10-01",52,5,12,null,50],["2026-10-01",52,-1,3,1,16],["2026-10-01",52,0,3,1,16],["2026-10-01",52,1,3,1,21],["2026-10-01",52,2,3,1,28],["2026-10-01",52,3,3,1,35],["2026-10-01",52,4,3,1,43],["2026-10-01",52,5,3,1,47],["2026-10-01",52,-1,3,3,19],["2026-10-01",52,0,3,3,19],["2026-10-01",52,1,3,3,24],["2026-10-01",52,2,3,3,32],["2026-10-01",52,3,3,3,40],["2026-10-01",52,4,3,3,49],["2026-10-01",52,5,3,3,53],["2026-10-01",52,-1,3,4,30],["2026-10-01",52,0,3,4,30],["2026-10-01",52,1,3,4,39],["2026-10-01",52,2,3,4,52],["2026-10-01",52,3,3,4,64],["2026-10-01",52,4,3,4,80],["2026-10-01",52,5,3,4,86],["2026-10-01",52,-1,3,2,21],["2026-10-01",52,0,3,2,21],["2026-10-01",52,1,3,2,27],["2026-10-01",52,2,3,2,36],["2026-10-01",52,3,3,2,44],["2026-10-01",52,4,3,2,55],["2026-10-01",52,5,3,2,59],["2026-10-01",52,-1,5,null,19],["2026-10-01",52,0,5,null,19],["2026-10-01",52,1,5,null,27],["2026-10-01",52,2,5,null,36],["2026-10-01",52,3,5,null,44],["2026-10-01",52,4,5,null,55],["2026-10-01",52,5,5,null,59],["2026-10-01",52,-1,6,null,49],["2026-10-01",52,0,6,null,49],["2026-10-01",52,1,6,null,71],["2026-10-01",52,2,6,null,93],["2026-10-01",52,3,6,null,120],["2026-10-01",52,4,6,null,137],["2026-10-01",52,5,6,null,158],["2026-10-01",52,-1,8,null,6],["2026-10-01",52,0,8,null,6],["2026-10-01",52,1,8,null,6],["2026-10-01",52,2,8,null,6],["2026-10-01",52,3,8,null,6],["2026-10-01",52,4,8,null,6],["2026-10-01",52,5,8,null,6],["2026-10-01",52,-1,10,null,5],["2026-10-01",52,0,10,null,5],["2026-10-01",52,1,10,null,5],["2026-10-01",52,2,10,null,6],["2026-10-01",52,3,10,null,6],["2026-10-01",52,4,10,null,6],["2026-10-01",52,5,10,null,7],["2026-10-01",51,-1,1,1,113],["2026-10-01",51,0,1,1,113],["2026-10-01",51,1,1,1,144],["2026-10-01",51,2,1,1,194],["2026-10-01",51,3,1,1,240],["2026-10-01",51,4,1,1,286],["2026-10-01",51,5,1,1,321],["2026-10-01",51,-1,1,3,127],["2026-10-01",51,0,1,3,127],["2026-10-01",51,1,1,3,163],["2026-10-01",51,2,1,3,219],["2026-10-01",51,3,1,3,271],["2026-10-01",51,4,1,3,323],["2026-10-01",51,5,1,3,362],["2026-10-01",51,-1,1,4,140],["2026-10-01",51,0,1,4,140],["2026-10-01",51,1,1,4,180],["2026-10-01",51,2,1,4,241],["2026-10-01",51,3,1,4,298],["2026-10-01",51,4,1,4,356],["2026-10-01",51,5,1,4,399],["2026-10-01",51,-1,1,2,138],["2026-10-01",51,0,1,2,138],["2026-10-01",51,1,1,2,177],["2026-10-01",51,2,1,2,237],["2026-10-01",51,3,1,2,293],["2026-10-01",51,4,1,2,350],["2026-10-01",51,5,1,2,392],["2026-10-01",51,-1,2,1,13],["2026-10-01",51,0,2,1,13],["2026-10-01",51,1,2,1,17],["2026-10-01",51,2,2,1,23],["2026-10-01",51,3,2,1,28],["2026-10-01",51,4,2,1,35],["2026-10-01",51,5,2,1,38],["2026-10-01",51,-1,2,3,15],["2026-10-01",51,0,2,3,15],["2026-10-01",51,1,2,3,19],["2026-10-01",51,2,2,3,26],["2026-10-01",51,3,2,3,32],["2026-10-01",51,4,2,3,40],["2026-10-01",51,5,2,3,43],["2026-10-01",51,-1,2,4,25],["2026-10-01",51,0,2,4,25],["2026-10-01",51,1,2,4,32],["2026-10-01",51,2,2,4,43],["2026-10-01",51,3,2,4,53],["2026-10-01",51,4,2,4,66],["2026-10-01",51,5,2,4,71],["2026-10-01",51,-1,4,null,86],["2026-10-01",51,0,4,null,86],["2026-10-01",51,1,4,null,110],["2026-10-01",51,2,4,null,148],["2026-10-01",51,3,4,null,183],["2026-10-01",51,4,4,null,227],["2026-10-01",51,5,4,null,245],["2026-10-01",51,-1,12,null,19],["2026-10-01",51,0,12,null,19],["2026-10-01",51,1,12,null,25],["2026-10-01",51,2,12,null,33],["2026-10-01",51,3,12,null,41],["2026-10-01",51,4,12,null,49],["2026-10-01",51,5,12,null,54],["2026-10-01",51,-1,3,1,16],["2026-10-01",51,0,3,1,16],["2026-10-01",51,1,3,1,21],["2026-10-01",51,2,3,1,28],["2026-10-01",51,3,3,1,35],["2026-10-01",51,4,3,1,43],["2026-10-01",51,5,3,1,47],["2026-10-01",51,-1,3,3,19],["2026-10-01",51,0,3,3,19],["2026-10-01",51,1,3,3,24],["2026-10-01",51,2,3,3,32],["2026-10-01",51,3,3,3,40],["2026-10-01",51,4,3,3,49],["2026-10-01",51,5,3,3,53],["2026-10-01",51,-1,3,4,30],["2026-10-01",51,0,3,4,30],["2026-10-01",51,1,3,4,39],["2026-10-01",51,2,3,4,52],["2026-10-01",51,3,3,4,64],["2026-10-01",51,4,3,4,80],["2026-10-01",51,5,3,4,86],["2026-10-01",51,-1,3,2,21],["2026-10-01",51,0,3,2,21],["2026-10-01",51,1,3,2,27],["2026-10-01",51,2,3,2,36],["2026-10-01",51,3,3,2,44],["2026-10-01",51,4,3,2,55],["2026-10-01",51,5,3,2,59],["2026-10-01",51,-1,5,null,19],["2026-10-01",51,0,5,null,19],["2026-10-01",51,1,5,null,27],["2026-10-01",51,2,5,null,35],["2026-10-01",51,3,5,null,45],["2026-10-01",51,4,5,null,51],["2026-10-01",51,5,5,null,60],["2026-10-01",51,-1,6,null,49],["2026-10-01",51,0,6,null,49],["2026-10-01",51,1,6,null,71],["2026-10-01",51,2,6,null,93],["2026-10-01",51,3,6,null,120],["2026-10-01",51,4,6,null,137],["2026-10-01",51,5,6,null,158],["2026-10-01",51,-1,8,null,6],["2026-10-01",51,0,8,null,6],["2026-10-01",51,1,8,null,6],["2026-10-01",51,2,8,null,6],["2026-10-01",51,3,8,null,6],["2026-10-01",51,4,8,null,6],["2026-10-01",51,5,8,null,6],["2026-10-01",51,-1,10,null,5],["2026-10-01",51,0,10,null,5],["2026-10-01",51,1,10,null,5],["2026-10-01",51,2,10,null,6],["2026-10-01",51,3,10,null,6],["2026-10-01",51,4,10,null,6],["2026-10-01",51,5,10,null,7],["2026-10-01",26,-1,1,1,129],["2026-10-01",26,0,1,1,129],["2026-10-01",26,1,1,1,175],["2026-10-01",26,2,1,1,209],["2026-10-01",26,3,1,1,263],["2026-10-01",26,4,1,1,298],["2026-10-01",26,5,1,1,346],["2026-10-01",26,-1,1,3,146],["2026-10-01",26,0,1,3,146],["2026-10-01",26,1,1,3,197],["2026-10-01",26,2,1,3,236],["2026-10-01",26,3,1,3,297],["2026-10-01",26,4,1,3,336],["2026-10-01",26,5,1,3,391],["2026-10-01",26,-1,1,4,160],["2026-10-01",26,0,1,4,160],["2026-10-01",26,1,1,4,217],["2026-10-01",26,2,1,4,260],["2026-10-01",26,3,1,4,328],["2026-10-01",26,4,1,4,371],["2026-10-01",26,5,1,4,431],["2026-10-01",26,-1,1,2,158],["2026-10-01",26,0,1,2,158],["2026-10-01",26,1,1,2,214],["2026-10-01",26,2,1,2,256],["2026-10-01",26,3,1,2,322],["2026-10-01",26,4,1,2,364],["2026-10-01",26,5,1,2,424],["2026-10-01",26,-1,2,1,13],["2026-10-01",26,0,2,1,13],["2026-10-01",26,1,2,1,17],["2026-10-01",26,2,2,1,23],["2026-10-01",26,3,2,1,28],["2026-10-01",26,4,2,1,35],["2026-10-01",26,5,2,1,38],["2026-10-01",26,-1,2,3,15],["2026-10-01",26,0,2,3,15],["2026-10-01",26,1,2,3,19],["2026-10-01",26,2,2,3,26],["2026-10-01",26,3,2,3,32],["2026-10-01",26,4,2,3,40],["2026-10-01",26,5,2,3,43],["2026-10-01",26,-1,2,4,25],["2026-10-01",26,0,2,4,25],["2026-10-01",26,1,2,4,32],["2026-10-01",26,2,2,4,43],["2026-10-01",26,3,2,4,53],["2026-10-01",26,4,2,4,66],["2026-10-01",26,5,2,4,71],["2026-10-01",26,-1,4,null,86],["2026-10-01",26,0,4,null,86],["2026-10-01",26,1,4,null,110],["2026-10-01",26,2,4,null,148],["2026-10-01",26,3,4,null,183],["2026-10-01",26,4,4,null,227],["2026-10-01",26,5,4,null,245],["2026-10-01",26,-1,12,null,33],["2026-10-01",26,0,12,null,33],["2026-10-01",26,1,12,null,42],["2026-10-01",26,2,12,null,57],["2026-10-01",26,3,12,null,70],["2026-10-01",26,4,12,null,84],["2026-10-01",26,5,12,null,94],["2026-10-01",26,-1,3,1,16],["2026-10-01",26,0,3,1,16],["2026-10-01",26,1,3,1,21],["2026-10-01",26,2,3,1,28],["2026-10-01",26,3,3,1,35],["2026-10-01",26,4,3,1,43],["2026-10-01",26,5,3,1,47],["2026-10-01",26,-1,3,3,19],["2026-10-01",26,0,3,3,19],["2026-10-01",26,1,3,3,24],["2026-10-01",26,2,3,3,32],["2026-10-01",26,3,3,3,40],["2026-10-01",26,4,3,3,49],["2026-10-01",26,5,3,3,53],["2026-10-01",26,-1,3,4,30],["2026-10-01",26,0,3,4,30],["2026-10-01",26,1,3,4,39],["2026-10-01",26,2,3,4,52],["2026-10-01",26,3,3,4,64],["2026-10-01",26,4,3,4,80],["2026-10-01",26,5,3,4,86],["2026-10-01",26,-1,3,2,21],["2026-10-01",26,0,3,2,21],["2026-10-01",26,1,3,2,27],["2026-10-01",26,2,3,2,36],["2026-10-01",26,3,3,2,44],["2026-10-01",26,4,3,2,55],["2026-10-01",26,5,3,2,59],["2026-10-01",26,-1,5,null,19],["2026-10-01",26,0,5,null,19],["2026-10-01",26,1,5,null,27],["2026-10-01",26,2,5,null,35],["2026-10-01",26,3,5,null,45],["2026-10-01",26,4,5,null,51],["2026-10-01",26,5,5,null,60],["2026-10-01",26,-1,6,null,49],["2026-10-01",26,0,6,null,49],["2026-10-01",26,1,6,null,71],["2026-10-01",26,2,6,null,93],["2026-10-01",26,3,6,null,120],["2026-10-01",26,4,6,null,137],["2026-10-01",26,5,6,null,158],["2026-10-01",26,-1,8,null,6],["2026-10-01",26,0,8,null,6],["2026-10-01",26,1,8,null,6],["2026-10-01",26,2,8,null,6],["2026-10-01",26,3,8,null,6],["2026-10-01",26,4,8,null,6],["2026-10-01",26,5,8,null,6],["2026-10-01",26,-1,10,null,5],["2026-10-01",26,0,10,null,5],["2026-10-01",26,1,10,null,5],["2026-10-01",26,2,10,null,6],["2026-10-01",26,3,10,null,6],["2026-10-01",26,4,10,null,6],["2026-10-01",26,5,10,null,7],["2026-10-01",15,-1,1,1,98],["2026-10-01",15,0,1,1,98],["2026-10-01",15,1,1,1,130],["2026-10-01",15,2,1,1,177],["2026-10-01",15,3,1,1,220],["2026-10-01",15,4,1,1,266],["2026-10-01",15,5,1,1,310],["2026-10-01",15,-1,1,3,110],["2026-10-01",15,0,1,3,110],["2026-10-01",15,1,1,3,147],["2026-10-01",15,2,1,3,199],["2026-10-01",15,3,1,3,248],["2026-10-01",15,4,1,3,301],["2026-10-01",15,5,1,3,350],["2026-10-01",15,-1,1,4,121],["2026-10-01",15,0,1,4,121],["2026-10-01",15,1,1,4,162],["2026-10-01",15,2,1,4,220],["2026-10-01",15,3,1,4,274],["2026-10-01",15,4,1,4,331],["2026-10-01",15,5,1,4,385],["2026-10-01",15,-1,1,2,119],["2026-10-01",15,0,1,2,119],["2026-10-01",15,1,1,2,159],["2026-10-01",15,2,1,2,216],["2026-10-01",15,3,1,2,269],["2026-10-01",15,4,1,2,326],["2026-10-01",15,5,1,2,379],["2026-10-01",15,-1,2,1,13],["2026-10-01",15,0,2,1,13],["2026-10-01",15,1,2,1,17],["2026-10-01",15,2,2,1,23],["2026-10-01",15,3,2,1,28],["2026-10-01",15,4,2,1,35],["2026-10-01",15,5,2,1,38],["2026-10-01",15,-1,2,3,15],["2026-10-01",15,0,2,3,15],["2026-10-01",15,1,2,3,19],["2026-10-01",15,2,2,3,26],["2026-10-01",15,3,2,3,32],["2026-10-01",15,4,2,3,40],["2026-10-01",15,5,2,3,43],["2026-10-01",15,-1,2,4,25],["2026-10-01",15,0,2,4,25],["2026-10-01",15,1,2,4,32],["2026-10-01",15,2,2,4,43],["2026-10-01",15,3,2,4,53],["2026-10-01",15,4,2,4,66],["2026-10-01",15,5,2,4,71],["2026-10-01",15,-1,4,null,86],["2026-10-01",15,0,4,null,86],["2026-10-01",15,1,4,null,110],["2026-10-01",15,2,4,null,148],["2026-10-01",15,3,4,null,183],["2026-10-01",15,4,4,null,227],["2026-10-01",15,5,4,null,245],["2026-10-01",15,-1,12,null,19],["2026-10-01",15,0,12,null,19],["2026-10-01",15,1,12,null,25],["2026-10-01",15,2,12,null,33],["2026-10-01",15,3,12,null,41],["2026-10-01",15,4,12,null,49],["2026-10-01",15,5,12,null,54],["2026-10-01",15,-1,3,1,16],["2026-10-01",15,0,3,1,16],["2026-10-01",15,1,3,1,21],["2026-10-01",15,2,3,1,28],["2026-10-01",15,3,3,1,35],["2026-10-01",15,4,3,1,43],["2026-10-01",15,5,3,1,47],["2026-10-01",15,-1,3,3,19],["2026-10-01",15,0,3,3,19],["2026-10-01",15,1,3,3,24],["2026-10-01",15,2,3,3,32],["2026-10-01",15,3,3,3,40],["2026-10-01",15,4,3,3,49],["2026-10-01",15,5,3,3,53],["2026-10-01",15,-1,3,4,30],["2026-10-01",15,0,3,4,30],["2026-10-01",15,1,3,4,39],["2026-10-01",15,2,3,4,52],["2026-10-01",15,3,3,4,64],["2026-10-01",15,4,3,4,80],["2026-10-01",15,5,3,4,86],["2026-10-01",15,-1,3,2,21],["2026-10-01",15,0,3,2,21],["2026-10-01",15,1,3,2,27],["2026-10-01",15,2,3,2,36],["2026-10-01",15,3,3,2,44],["2026-10-01",15,4,3,2,55],["2026-10-01",15,5,3,2,59],["2026-10-01",15,-1,5,null,19],["2026-10-01",15,0,5,null,19],["2026-10-01",15,1,5,null,27],["2026-10-01",15,2,5,null,35],["2026-10-01",15,3,5,null,45],["2026-10-01",15,4,5,null,51],["2026-10-01",15,5,5,null,60],["2026-10-01",15,-1,6,null,49],["2026-10-01",15,0,6,null,49],["2026-10-01",15,1,6,null,71],["2026-10-01",15,2,6,null,93],["2026-10-01",15,3,6,null,120],["2026-10-01",15,4,6,null,137],["2026-10-01",15,5,6,null,158],["2026-10-01",15,-1,8,null,6],["2026-10-01",15,0,8,null,6],["2026-10-01",15,1,8,null,6],["2026-10-01",15,2,8,null,6],["2026-10-01",15,3,8,null,6],["2026-10-01",15,4,8,null,6],["2026-10-01",15,5,8,null,6],["2026-10-01",15,-1,10,null,5],["2026-10-01",15,0,10,null,5],["2026-10-01",15,1,10,null,5],["2026-10-01",15,2,10,null,6],["2026-10-01",15,3,10,null,6],["2026-10-01",15,4,10,null,6],["2026-10-01",15,5,10,null,7]]};
 const __m = {};
 // ---- calc.js ----
@@ -973,19 +1062,27 @@ const page = (p) => p;
 const HELP_EMAIL = 'mhajec@rcapsolutions.org';
 const helpLink = (version) => `mailto:${HELP_EMAIL}?subject=${encodeURIComponent(`Rent Calculator help (version ${version})`)}`;
 
-/** The bar across the top. `file` = { open, status, needsSave }. */
+const initials = (name) => String(name).split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+const ICON = { // drawn inline: the page loads nothing from outside itself
+  plus: html`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
+  folder: html`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
+  print: html`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z"/></svg>`,
+};
+
+/** The bar across the top. `file` = { open, status, needsSave, busy }. */
 function headerView({ title, user, file, version }) {
   return html`
-  <h1>EOHLC Rent Calculator - RCAP - ${title}</h1>
+  <h1 class="brand"><a href="#/"><span class="mark" aria-hidden="true">RC</span><span>Rent Calculator<small>EOHLC · RCAP</small></span></a></h1>
   ${user && html`<nav>
-    ${file.open && html`<a href="#/">Main Client Page</a>`}
-    <a href="#/new">New client</a>
+    ${file.open && html`<a href="#/" class="${title === 'Client' && 'on'}">Client page</a>`}
+    <a href="#/new" class="${title.startsWith('New Client') && 'on'}">New client</a>
     <button type="button" data-action="open">Open client file</button>
-    ${file.open && html`<span class="file ${file.needsSave && 'warn'}" role="status">${file.status}</span>`}
+    <span class="grow"></span>
+    ${file.open && html`<span class="file ${file.needsSave ? 'warn' : file.busy ? 'busy' : 'ok'}" role="status">${file.status}</span>`}
     ${file.needsSave && html`<button type="button" data-action="save" class="attn">Save to a file</button>`}
-    <a href="#/user" class="${!file.open && 'right'}" title="Change who is using the calculator">${user}</a>
-    <a href="#/about" title="Version and change log">v${version}</a>
-    <a href="${helpLink(version)}" title="Email ${HELP_EMAIL} for help">Help</a>
+    <a href="#/user" class="user" title="Change who is using the calculator"><span class="avatar" aria-hidden="true">${initials(user)}</span>${user}</a>
+    <a href="#/about" class="quiet" title="Version and change log">v${version}</a>
+    <a href="${helpLink(version)}" class="quiet" title="Email ${HELP_EMAIL} for help">Help</a>
   </nav>`}`;
 }
 
@@ -993,12 +1090,14 @@ function headerView({ title, user, file, version }) {
 function startPage() {
   return page({
     title: 'Start',
-    body: html`<section class="panel start">
+    body: html`<section class="start">
       <h2>Which client are you working on?</h2>
       <p class="muted">Each client is kept in their own file. Once a client has a file, every change you make is saved to it as you go.</p>
       <div class="choices">
-        <a class="button big" href="#/new">Start a new client</a>
-        <button type="button" class="plain big" data-action="open">Open a client file</button>
+        <a class="choice" href="#/new"><span class="ico">${ICON.plus}</span><strong>Start a new client</strong>
+          <span>Enter the file details and choose where to keep the client's file.</span></a>
+        <button type="button" class="choice" data-action="open"><span class="ico">${ICON.folder}</span><strong>Open a client file</strong>
+          <span>Carry on with a client you saved earlier.</span></button>
       </div>
     </section>`,
   });
@@ -1118,7 +1217,7 @@ function incomeDetail(row) {
   return (row.excluded ? 'Excluded income; ' : '') + parts.join('; ');
 }
 
-const rowActions = (base, id) => html`<td class="acts"><a href="${base}/${id}/edit">Edit</a> · <a href="${base}/${id}/delete">Delete</a></td>`;
+const rowActions = (base, id) => html`<td class="acts"><a href="${base}/${id}/edit">Edit</a><a class="del" href="${base}/${id}/delete">Delete</a></td>`;
 
 /** The rent table rows: [label, amount, note, isKeyRow]. Shared by the client page and the report. */
 function rentRowsFor(r, unit) {
@@ -1142,19 +1241,27 @@ function clientViewPage({ ws }) {
   const { client: c, unit, calc } = ws;
   const base = '#';
   const rentRows = rentRowsFor(calc.rent, unit);
-  const totals = (label, annual, monthly) => html`<table><thead><tr><th></th><th class="num">Annual</th><th class="num">Monthly</th></tr></thead>
-    <tbody><tr class="key"><td>${label}</td><td class="num">${usd(annual)}</td><td class="num">${usd(monthly)}</td></tr></tbody></table>`;
+  const totals = (label, annual, monthly) => html`<span>${label}</span>
+    <div><strong>${usd(annual)}</strong> a year</div><div><strong>${usd(monthly)}</strong> a month</div>`;
+  const r = calc.rent;
 
   return page({
     title: 'Client',
     body: html`
     <div class="pagehead">
-      <h2>${c.clientId}${(c.firstName || c.lastName) && html` · ${c.firstName} ${c.lastName}`}</h2>
+      <div><p class="eyebrow">Client ${c.clientId}</p>
+        <h2>${[c.firstName, c.lastName].filter(Boolean).join(' ') || c.clientId}</h2></div>
       <div class="actions">
-        <a class="button" href="${base}/report">Print report (PDF)</a>
+        <a class="button" href="${base}/report">${ICON.print}Print report (PDF)</a>
         <button type="button" class="plain" data-action="duplicate" title="Start a separate client file from a copy of this one">Duplicate as new client</button>
       </div>
     </div>
+    ${unit && html`<section class="summary" aria-label="Result">
+      <div class="stat main"><span>${rentRows[10][0]}</span><strong>${usd(r.tenantRentToOwner)}</strong><em>per month</em></div>
+      <div class="stat"><span>${rentRows[8][0]}</span><strong>${usd(r.hapToOwner)}</strong><em>per month${r.uap > 0 ? `, plus ${usd(r.uap)} UAP` : ''}</em></div>
+      <div class="stat"><span>${rentRows[5][0]}</span><strong>${usd(r.familyShare)}</strong><em>${r.rentBurdenPct !== null ? `${r.rentBurdenPct}% of adjusted income` : 'per month'}</em></div>
+      <div class="stat"><span>Adjusted income</span><strong>${usd(calc.deductions.adjustedMonthly)}</strong><em>per month · ${usd(calc.deductions.adjustedAnnual)} a year</em></div>
+    </section>`}
     ${calc.warnings.length > 0 && html`<div class="warnings" role="note"><h2>Check before relying on this worksheet</h2>
       <ul>${calc.warnings.map((w) => html`<li>${w}</li>`)}</ul></div>`}
 
@@ -1191,9 +1298,9 @@ function clientViewPage({ ws }) {
         </tbody></table>`}
     </section>
 
-    <section class="panel">${totals('Total Gross Income', calc.grossAnnual, calc.grossMonthly)}</section>
+    <section class="band">${totals('Total Gross Income', calc.grossAnnual, calc.grossMonthly)}</section>
 
-    <section class="panel"><h2>Deductions <span class="actions"><a href="${base}/deductions">Edit global deductions</a> · <a href="${base}/expenses/new">Add expense</a></span></h2>
+    <section class="panel"><h2>Deductions <span class="actions"><a href="${base}/deductions">Edit global deductions</a><a href="${base}/expenses/new">Add expense</a></span></h2>
       ${calc.deductions.lines.length === 0 ? html`<p class="empty">No deductions.</p>` : html`<table>
         <thead><tr><th>Deduction</th><th>Detail</th><th class="num">Annual</th><th></th></tr></thead><tbody>
         ${calc.deductions.lines.map((l) => html`<tr><td>${l.label}</td>
@@ -1204,7 +1311,7 @@ function clientViewPage({ ws }) {
         </tbody></table>`}
     </section>
 
-    <section class="panel">${totals('Total Adjusted Income', calc.deductions.adjustedAnnual, calc.deductions.adjustedMonthly)}</section>
+    <section class="band">${totals('Total Adjusted Income', calc.deductions.adjustedAnnual, calc.deductions.adjustedMonthly)}</section>
 
     <section class="panel"><h2>Unit Information &amp; Fees <span class="actions"><a href="${base}/unit">${unit ? 'Edit' : 'Enter unit'}</a></span></h2>
       ${!unit ? html`<p class="empty">No unit entered.</p>` : html`<dl class="facts">
@@ -1227,7 +1334,7 @@ function clientViewPage({ ws }) {
     <section class="panel finish">
       <div><h2>Calculation complete?</h2>
         <p class="muted">Print a report of the whole calculation, or save it as a PDF from the print window.</p></div>
-      <a class="button big" href="${base}/report">Print report (PDF)</a>
+      <a class="button big" href="${base}/report">${ICON.print}Print report (PDF)</a>
     </section>
 
     <footer class="updated">Last updated by: ${c.lastUpdatedByName ?? '—'}${c.updatedAt && html` on ${mdY(c.updatedAt.slice(0, 10))}`}</footer>`,
@@ -1380,7 +1487,7 @@ function reportPage({ ws, user, build, today }) {
     <div class="toolbar">
       <div><strong>Report preview.</strong> <span class="muted">In the print window, choose <em>Save as PDF</em> as the printer to keep a PDF.</span></div>
       <a class="button plain" href="#/">Back to client</a>
-      <button type="button" class="primary big" data-action="print">Print / Save as PDF</button>
+      <button type="button" class="primary" data-action="print">Print / Save as PDF</button>
     </div>
     <article class="sheet">
       <header class="rhead">
@@ -1544,8 +1651,8 @@ function fileStatus() {
   const f = state.file;
   if (!state.doc) return { open: false };
   if (f.saved) return { open: true, status: `${f.name} · all changes saved` };
-  if (f.handle && !f.failed) return { open: true, status: `${f.name} · saving…` };
-  const where = f.draft ? 'changes are kept in this browser only' : 'CHANGES ARE NOT SAVED';
+  if (f.handle && !f.failed) return { open: true, busy: true, status: `${f.name} · saving…` };
+  const where = f.draft ? 'kept in this browser only' : 'CHANGES ARE NOT SAVED';
   if (f.failed) return { open: true, needsSave: true, status: `Could not save to ${f.name} · ${where}` };
   return { open: true, needsSave: true, status: `${f.name ? 'Changed since it was saved to a file' : 'Not saved to a file yet'} · ${where}` };
 }

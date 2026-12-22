@@ -8,6 +8,13 @@ Format: a `## <version> - <YYYY-MM-DD>` heading, then one `- ` line per change.
 Say plainly when schedule data changed (payment standards, utility allowances)
 and what its effective date is.
 
+## 2.1.0 - 2026-12-22
+
+- New look: a lighter top bar, card-style sections, clearer buttons and forms, and a redesigned start screen.
+- The client page now opens with a summary of the result: tenant rent to owner, HAP to owner, total family share and adjusted income.
+- The top bar shows the save status as a coloured badge: green when everything is in the file, amber when the client still needs saving to a file.
+- No change to the calculation, the schedule data, the client file format or the printed report.
+
 ## 2.0.0 - 2026-12-22
 
 - The tool is now a single HTML file that runs in the browser. There is no server and no database.
